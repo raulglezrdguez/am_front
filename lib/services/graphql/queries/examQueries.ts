@@ -302,6 +302,33 @@ export const DELETE_EXAM_EXPRESSION_MUTATION = gql`
   }
 `;
 
+export const DELETE_EXAM_QUESTION_MUTATION = gql`
+  mutation deleteExamQuestion($id: ID!, $questionId: String!) {
+    deleteExamQuestion(id: $id, questionId: $questionId) {
+      _id
+      questions {
+        id
+        text
+        expression {
+          id
+          operator
+          value
+          label
+          reference
+          variable
+        }
+        answer
+        reference
+        answers {
+          id
+          value
+          content
+        }
+      }
+    }
+  }
+`;
+
 export async function getExams() {
   try {
     const cookieStore = await cookies();
@@ -404,7 +431,7 @@ export async function getExam(id: string) {
     }
 
     return {
-      exams: null,
+      exam: null,
       error: {
         message: (error as Error).message || "Internal server error",
         status: 500,

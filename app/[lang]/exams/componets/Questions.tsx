@@ -24,7 +24,7 @@ export default function Questions({ examId, questions, onChange }: Props) {
   const { dict } = useDictionary();
 
   const [localQuestions, setLocalQuestions] = useState<QuestionInput[]>(
-    (questions ?? []).map((q) => ({ ...q }))
+    (questions ?? []).map((q) => ({ ...q })),
   );
 
   useEffect(() => {
@@ -48,54 +48,79 @@ export default function Questions({ examId, questions, onChange }: Props) {
       answers: [],
     } as QuestionInput;
 
-    const res = await fetch(`/api/exams/${examId}/question/id`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(next),
-    });
+    try {
+      const res = await fetch(`/api/exams/${examId}/question/${next.id}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(next),
+      });
 
-    if (!res.ok) {
-      const txt = await res.text();
-      throw new Error(txt || dict?.exams.questions.saveError);
+      if (!res.ok) {
+        const body = (await res.json().catch(() => null)) as {
+          error?: string;
+        } | null;
+        throw new Error(
+          body?.error || dict?.exams.questions.saveError || "Save failed",
+        );
+      }
+
+      toast.success(dict?.exams.questions.saveSuccess);
+      setLocalQuestions((s) => [...s, next]);
+    } catch (err) {
+      toast.error((err as Error).message);
     }
-
-    // toast.success(dict?.exams.editExam.expression.saveSuccess);
-    toast.success(dict?.exams.questions.saveSuccess);
-
-    setLocalQuestions((s) => {
-      const n = [...s, next];
-      return n;
-    });
   };
 
-  const removeQuestion = (id: string) => {
-    setLocalQuestions((s) => {
-      const n = s.filter((q) => q.id !== id);
-      return n;
-    });
+  const removeQuestion = async (id: string) => {
+    // Snapshot para rollback si el backend rechaza el borrado
+    const snapshot = localQuestions;
+    setLocalQuestions((s) => s.filter((q) => q.id !== id));
+
+    try {
+      const res = await fetch(
+        `/api/exams/${examId}/question/${encodeURIComponent(id)}`,
+        { method: "DELETE" },
+      );
+
+      if (!res.ok) {
+        const body = (await res.json().catch(() => null)) as {
+          error?: string;
+        } | null;
+        throw new Error(
+          body?.error || dict?.exams.questions.deleteError || "Delete failed",
+        );
+      }
+
+      toast.success(dict?.exams.questions.deleteSuccess);
+    } catch (err) {
+      setLocalQuestions(snapshot); // rollback
+      toast.error((err as Error).message);
+    }
   };
 
   const updateQuestion = async (id: string, patch: Partial<QuestionInput>) => {
     const body = removeTypename(patch);
 
-    const res = await fetch(`/api/exams/${examId}/question/${id}`, {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(body),
-    });
+    try {
+      const res = await fetch(`/api/exams/${examId}/question/${id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      });
 
-    if (!res.ok) {
-      // const txt = await res.text();
-      throw new Error(dict?.exams.questions.updateError);
+      if (!res.ok) {
+        throw new Error(dict?.exams.questions.updateError);
+      }
+
+      toast.success(dict?.exams.questions.updateSuccess);
+
+      setLocalQuestions((s) => {
+        const n = s.map((q) => (q.id === id ? { ...q, ...patch } : q));
+        return n;
+      });
+    } catch (err) {
+      toast.error((err as Error).message);
     }
-
-    // toast.success(dict?.exams.editExam.expression.saveSuccess);
-    toast.success(dict?.exams.questions.updateSuccess);
-
-    setLocalQuestions((s) => {
-      const n = s.map((q) => (q.id === id ? { ...q, ...patch } : q));
-      return n;
-    });
   };
 
   return (
@@ -107,7 +132,7 @@ export default function Questions({ examId, questions, onChange }: Props) {
         <QuestionItem
           key={q.id}
           question={q}
-          onRemove={() => removeQuestion(q.id)}
+          onRemove={() => void removeQuestion(q.id)}
           onUpdate={(patch) => updateQuestion(q.id, patch)}
         />
       ))}

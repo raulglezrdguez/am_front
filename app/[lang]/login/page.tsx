@@ -1,15 +1,28 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { signInWithEmailAndPassword } from "firebase/auth";
-import { useSignInWithGoogle } from "react-firebase-hooks/auth";
+import {
+  getRedirectResult,
+  signInWithEmailAndPassword,
+  signInWithPopup,
+  signInWithRedirect,
+  type AuthError,
+} from "firebase/auth";
 
-import { auth } from "@/lib/firebase/config";
+import { auth, googleProvider } from "@/lib/firebase/config";
 import { useAuthStore } from "@/lib/stores/user";
 import useDictionary from "@/lib/hooks/useDictionary";
 import ErrorMessage from "@/components/ErrorMessage";
+
+// Errores en los que el popup no es viable: reintentar con redirect.
+const POPUP_FALLBACK_CODES = new Set([
+  "auth/popup-blocked",
+  "auth/popup-closed-by-user",
+  "auth/cancelled-popup-request",
+  "auth/operation-not-supported-in-this-environment",
+]);
 
 export default function LoginPage() {
   const { dict, lang } = useDictionary();
@@ -19,16 +32,52 @@ export default function LoginPage() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [googleLoading, setGoogleLoading] = useState(false);
 
   const { isAuthenticated } = useAuthStore();
-
-  const [signInWithGoogle] = useSignInWithGoogle(auth);
 
   useEffect(() => {
     if (isAuthenticated) {
       router.push(`/${lang}`);
     }
   }, [isAuthenticated, router, lang]);
+
+  const describeAuthError = useCallback(
+    (err: unknown) => {
+      const code = (err as AuthError)?.code ?? "unknown";
+      switch (code) {
+        case "auth/popup-blocked":
+          return (
+            dict?.login.popupBlockedError ??
+            "The popup was blocked by the browser"
+          );
+        case "auth/unauthorized-domain":
+          return `Dominio no autorizado en Firebase (${window.location.hostname}). Añádelo en Authentication → Settings → Authorized domains.`;
+        case "auth/operation-not-allowed":
+          return "El proveedor Google no está habilitado en Firebase (Authentication → Sign-in method).";
+        case "auth/invalid-api-key":
+          return "La API key de Firebase no es válida para este proyecto.";
+        case "auth/configuration-not-found":
+          return "No se encontró la configuración del proyecto Firebase.";
+        default:
+          return `${
+            dict?.login.googleLoginError ?? "Error signing in with Google"
+          } (${code})`;
+      }
+    },
+    [dict],
+  );
+
+  // Recoge errores/resultado del flujo por redirect (vuelta de Google).
+  useEffect(() => {
+    let active = true;
+    getRedirectResult(auth).catch((err) => {
+      if (active) setError(describeAuthError(err));
+    });
+    return () => {
+      active = false;
+    };
+  }, [describeAuthError]);
 
   const handleEmailLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -45,15 +94,26 @@ export default function LoginPage() {
   };
 
   const handleGoogleLogin = async () => {
-    setLoading(true);
     setError("");
+    setGoogleLoading(true);
 
     try {
-      await signInWithGoogle();
-    } catch {
-      setError(dict?.login.googleLoginError || "Error signing in with Google");
+      await signInWithPopup(auth, googleProvider);
+    } catch (err) {
+      const code = (err as AuthError)?.code ?? "";
+      // Diagnóstico: deja el código real en la consola del navegador.
+      console.error("[google-login]", code, err);
+
+      if (POPUP_FALLBACK_CODES.has(code)) {
+        // El popup no es viable en este navegador/entorno.
+        // El flujo por redirect no depende de ventanas emergentes.
+        await signInWithRedirect(auth, googleProvider);
+        return;
+      }
+
+      setError(describeAuthError(err));
     } finally {
-      setLoading(false);
+      setGoogleLoading(false);
     }
   };
 
@@ -125,8 +185,9 @@ export default function LoginPage() {
         </div>
 
         <button
+          type="button"
           onClick={handleGoogleLogin}
-          disabled={loading}
+          disabled={googleLoading}
           className="w-full flex justify-center items-center py-2 px-4 border border-gray-300 rounded-md shadow-sm bg-white/80 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50 hover:cursor-pointer"
         >
           <svg className="w-5 h-5 mr-2" viewBox="0 0 24 24">
@@ -147,7 +208,9 @@ export default function LoginPage() {
               d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"
             />
           </svg>
-          {dict?.login.googleLoginButton || "Login"}
+          {googleLoading
+            ? dict?.loading || "loading"
+            : dict?.login.googleLoginButton || "Login"}
         </button>
       </div>
     </div>

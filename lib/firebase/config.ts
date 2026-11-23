@@ -22,11 +22,9 @@ const app = !getApps().length ? initializeApp(firebaseConfig) : getApp();
 export const auth = getAuth(app);
 
 export const googleProvider = new GoogleAuthProvider();
-// ✅ Forzar selección de cuenta
-// googleProvider.setCustomParameters({
-//   prompt: "select_account",
-// });
-// googleProvider.addScope("profile");
-// googleProvider.addScope("email");
+// Forzar la selección de cuenta en cada inicio de sesión
+googleProvider.setCustomParameters({ prompt: "select_account" });
+googleProvider.addScope("profile");
+googleProvider.addScope("email");
 
 export default app;

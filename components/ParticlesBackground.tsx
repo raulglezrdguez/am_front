@@ -2,7 +2,7 @@
 
 import dynamic from "next/dynamic";
 import type { ComponentProps } from "react";
-import Particles from "@/components/Particles";
+import type Particles from "@/components/Particles";
 
 const LazyParticles = dynamic(() => import("@/components/Particles"), {
   ssr: false,

@@ -77,6 +77,8 @@
       "saveSuccess": "¡Pregunta guardada!",
       "updateError": "¡Error al actualizar la pregunta!",
       "updateSuccess": "¡Pregunta actualizada!",
+      "deleteError": "¡Error al eliminar la pregunta!",
+      "deleteSuccess": "¡Pregunta eliminada!",
       "card": {
         "text": "Texto",
         "type": "Tipo",

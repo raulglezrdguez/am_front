@@ -81,6 +81,8 @@ export type Dictionary = {
       saveSuccess: string;
       updateError: string;
       updateSuccess: string;
+      deleteError: string;
+      deleteSuccess: string;
       card: {
         text: string;
         type: string;

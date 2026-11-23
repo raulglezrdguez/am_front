@@ -77,6 +77,8 @@
       "saveSuccess": "Domanda salvata!",
       "updateError": "Errore nell'aggiornamento della domanda!",
       "updateSuccess": "Domanda aggiornata!",
+      "deleteError": "Errore durante l'eliminazione della domanda!",
+      "deleteSuccess": "Domanda eliminata!",
       "card": {
         "text": "Testo",
         "type": "Tipo",

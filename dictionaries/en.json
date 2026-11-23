@@ -77,6 +77,8 @@
       "saveSuccess": "Question saved!",
       "updateError": "Error updating question!",
       "updateSuccess": "Question updated!",
+      "deleteError": "Error deleting question!",
+      "deleteSuccess": "Question deleted!",
       "card": {
         "text": "Text",
         "type": "Type",

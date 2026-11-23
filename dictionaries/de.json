@@ -77,6 +77,8 @@
       "saveSuccess": "Frage gespeichert!",
       "updateError": "Fehler beim Aktualisieren der Frage!",
       "updateSuccess": "Frage aktualisiert!",
+      "deleteError": "Fehler beim Löschen der Frage!",
+      "deleteSuccess": "Frage gelöscht!",
       "card": {
         "text": "Text",
         "type": "Typ",
