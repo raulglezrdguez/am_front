@@ -25,7 +25,7 @@ export async function GET() {
 
     return NextResponse.json(
       { error: (error as Error).message || "Internal server error" },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }
@@ -61,14 +61,17 @@ export async function POST(request: NextRequest) {
       description: body.description.trim(),
       year: body.year || new Date().getFullYear(),
       public: body.public ?? false,
-      expression: body.expression || [],
-      questions: body.questions || [],
     };
 
     const apolloClient = createServerApolloClient(sessionCookie);
     const result = await apolloClient.mutate({
       mutation: CREATE_EXAM_MUTATION,
       variables: { input: examInput },
+      context: {
+        headers: {
+          Authorization: `Bearer ${sessionCookie}`,
+        },
+      },
     });
 
     const data = result.data as { createExam?: { _id: string } } | undefined;
@@ -76,14 +79,14 @@ export async function POST(request: NextRequest) {
     if (result.error) {
       return NextResponse.json(
         { error: result.error.message || "Failed to create exam" },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
     if (!data?.createExam) {
       return NextResponse.json(
         { error: "Failed to create exam" },
-        { status: 500 }
+        { status: 500 },
       );
     }
 
@@ -96,7 +99,7 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json(
       { error: (error as Error).message || "Internal server error" },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }

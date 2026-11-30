@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -52,7 +52,7 @@ export default function LoginPage() {
             "The popup was blocked by the browser"
           );
         case "auth/unauthorized-domain":
-          return `Dominio no autorizado en Firebase (${window.location.hostname}). Añádelo en Authentication → Settings → Authorized domains.`;
+          return `Dominio no autorizado en Firebase (${typeof window !== "undefined" ? window.location.hostname : ""}). Añádelo en Authentication → Settings → Authorized domains.`;
         case "auth/operation-not-allowed":
           return "El proveedor Google no está habilitado en Firebase (Authentication → Sign-in method).";
         case "auth/invalid-api-key":
@@ -68,8 +68,12 @@ export default function LoginPage() {
     [dict],
   );
 
-  // Recoge errores/resultado del flujo por redirect (vuelta de Google).
+  const didCheckRedirect = useRef(false);
+
   useEffect(() => {
+    if (didCheckRedirect.current) return;
+    didCheckRedirect.current = true;
+
     let active = true;
     getRedirectResult(auth).catch((err) => {
       if (active) setError(describeAuthError(err));

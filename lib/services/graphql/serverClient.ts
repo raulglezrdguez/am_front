@@ -39,20 +39,16 @@ const defaultCache = new InMemoryCache({
 function createAuthLink(token?: string) {
   return new ApolloLink((operation, forward) => {
     const ctx = operation.getContext() || {};
-    // token param has priority, then operation context fields
-    const tokenFromCtx =
-      token ??
-      ctx.token ??
-      ctx.headers?.token ??
-      ctx.headers?.authorization ??
-      ctx.headers?.Authorization;
 
-    const authorization = tokenFromCtx ? `Bearer ${tokenFromCtx}` : "";
+    const authHeader =
+      ctx.headers?.Authorization ||
+      ctx.headers?.authorization ||
+      (token ? `Bearer ${token}` : "");
 
     operation.setContext({
       headers: {
         ...(ctx.headers || {}),
-        Authorization: authorization,
+        ...(authHeader ? { Authorization: authHeader } : {}),
       },
     });
 

@@ -10,35 +10,31 @@ export default function useDictionary() {
   const [lang, setLang] = useState<string | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
   const params = useParams();
+  const currentLang = params?.lang as string | undefined;
 
   useEffect(() => {
-    let mounted = true;
+    let cancelled = false;
 
-    const load = async (lang: Lang) => {
+    const load = async (l: Lang) => {
       try {
         setLoading(true);
-        const d = await getDictionary(lang);
-        if (!mounted) return;
+        const d = await getDictionary(l);
+        if (cancelled) return;
         setDict(d);
-        setLang(lang);
+        setLang(l);
       } catch (err) {
         console.error("Error loading dictionary:", err);
       } finally {
-        if (mounted) setLoading(false);
+        if (!cancelled) setLoading(false);
       }
     };
 
-    const lang = params?.lang as Lang | undefined;
-    if (lang) {
-      load(lang);
-    } else {
-      load("en");
-    }
+    load((currentLang as Lang) ?? "en");
 
     return () => {
-      mounted = false;
+      cancelled = true;
     };
-  }, [params]);
+  }, [currentLang]);
 
   return { dict, loading, lang } as const;
 }

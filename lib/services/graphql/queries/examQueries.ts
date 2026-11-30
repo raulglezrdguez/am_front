@@ -19,33 +19,6 @@ export const GET_EXAMS = gql`
         email
       }
       year
-      expression {
-        id
-        operator
-        value
-        label
-        reference
-        variable
-      }
-      questions {
-        id
-        text
-        expression {
-          id
-          operator
-          value
-          label
-          reference
-          variable
-        }
-        answer
-        reference
-        answers {
-          id
-          value
-          content
-        }
-      }
     }
   }
 `;
@@ -64,33 +37,6 @@ export const MY_EXAMS = gql`
         email
       }
       year
-      expression {
-        id
-        operator
-        value
-        label
-        reference
-        variable
-      }
-      questions {
-        id
-        text
-        expression {
-          id
-          operator
-          value
-          label
-          reference
-          variable
-        }
-        answer
-        reference
-        answers {
-          id
-          value
-          content
-        }
-      }
     }
   }
 `;
@@ -109,33 +55,6 @@ export const GET_EXAM = gql`
         name
         email
       }
-      expression {
-        id
-        operator
-        value
-        label
-        reference
-        variable
-      }
-      questions {
-        id
-        text
-        expression {
-          id
-          operator
-          value
-          label
-          reference
-          variable
-        }
-        answer
-        reference
-        answers {
-          id
-          value
-          content
-        }
-      }
     }
   }
 `;
@@ -151,7 +70,6 @@ export const CREATE_EXAM_MUTATION = gql`
       public
       author {
         name
-        email
       }
     }
   }
@@ -167,37 +85,6 @@ export const UPDATE_EXAM_PROPERTIES_MUTATION = gql`
       description
       public
       year
-      # author {
-      #   name
-      #   email
-      # }
-      # expression {
-      #   id
-      #   operator
-      #   value
-      #   label
-      #   reference
-      #   variable
-      # }
-      # questions {
-      #   id
-      #   text
-      #   expression {
-      #     id
-      #     operator
-      #     value
-      #     label
-      #     reference
-      #     variable
-      #   }
-      #   answer
-      #   reference
-      #   answers {
-      #     id
-      #     value
-      #     content
-      #   }
-      # }
     }
   }
 `;

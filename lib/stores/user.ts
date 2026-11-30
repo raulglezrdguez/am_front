@@ -41,22 +41,11 @@ export const useAuthStore = create<AuthState>()(
     }),
     {
       name: "user-storage",
-      // Only persist basic user info, not the full Firebase User object
-      partialize: (state) => ({
-        isAuthenticated: state.isAuthenticated,
-        // Don't persist the full user object as it can cause serialization issues
-        user: state.user
-          ? {
-              uid: state.user.uid,
-              email: state.user.email,
-              displayName: state.user.displayName,
-              photoURL: state.user.photoURL,
-              emailVerified: state.user.emailVerified,
-            }
-          : null,
-      }),
-      // Skip hydration to avoid conflicts with Firebase auth state
+      // Firebase es la fuente de verdad del user; solo persistimos el flag
+      // para evitar deserializar un objeto plano donde se espera un User.
+      partialize: (state) => ({ isAuthenticated: state.isAuthenticated }),
+      // onAuthStateChanged en AuthProvider repuebla el user real.
       skipHydration: true,
-    }
-  )
+    },
+  ),
 );

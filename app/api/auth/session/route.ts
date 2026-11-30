@@ -2,30 +2,30 @@ import { adminAuth } from "@/lib/firebase/admin";
 import { cookies } from "next/headers";
 import { NextRequest, NextResponse } from "next/server";
 
+const SESSION_MAX_AGE_SECONDS = 60 * 60 * 24 * 5; // 5 días
+
 export async function POST(request: NextRequest) {
   try {
     const { token } = await request.json();
 
-    if (!token) {
+    if (!token || typeof token !== "string") {
       return NextResponse.json({ error: "Token required" }, { status: 400 });
     }
 
-    // Verify the Firebase ID token
-    const decodedToken = await adminAuth.verifyIdToken(token);
+    // Verifica firma, expiración y revocación
+    const decodedToken = await adminAuth.verifyIdToken(token, true);
 
-    // Create a session cookie (valid for 5 days)
     const sessionCookie = await adminAuth.createSessionCookie(token, {
-      expiresIn: 60 * 60 * 24 * 5 * 1000, // 5 days in milliseconds
+      expiresIn: SESSION_MAX_AGE_SECONDS * 1000,
     });
 
-    // Set httpOnly, secure cookie
     const cookieStore = await cookies();
     cookieStore.set("session", sessionCookie, {
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",
       sameSite: "lax",
       path: "/",
-      maxAge: 60 * 60 * 24 * 5, // 5 days in seconds
+      maxAge: SESSION_MAX_AGE_SECONDS,
     });
 
     return NextResponse.json(
@@ -33,11 +33,39 @@ export async function POST(request: NextRequest) {
       { status: 200 },
     );
   } catch (error: unknown) {
-    console.error("Session creation error:", error);
+    const code = (error as { code?: string }).code;
+    const isAuthError = typeof code === "string" && code.startsWith("auth/");
+
+    console.error("Session creation error:", code ?? error);
+
     return NextResponse.json(
-      { error: (error as Error).message || "Failed to create session" },
-      { status: 401 },
+      {
+        error: isAuthError
+          ? "Invalid token"
+          : process.env.NODE_ENV !== "production"
+            ? (error as Error).message
+            : "Failed to create session",
+      },
+      { status: isAuthError ? 401 : 500 },
     );
+  }
+}
+
+export async function GET() {
+  const cookieStore = await cookies();
+  const session = cookieStore.get("session")?.value;
+
+  if (!session) {
+    return NextResponse.json({ user: null }, { status: 401 });
+  }
+
+  try {
+    const decoded = await adminAuth.verifySessionCookie(session, true);
+    return NextResponse.json({
+      user: { uid: decoded.uid, email: decoded.email ?? null },
+    });
+  } catch {
+    return NextResponse.json({ user: null }, { status: 401 });
   }
 }
 

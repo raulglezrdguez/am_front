@@ -8,6 +8,7 @@ export default function ErrorMessage({ error, onClose }: Props) {
     <div className="relative max-w-96 mb-6 bg-red-500/10 border border-red-500/20 text-red-400 px-4 py-3 rounded-lg">
       {onClose && (
         <button
+          type="button"
           onClick={onClose}
           aria-label="Close error"
           className="absolute top-2 right-2 text-red-300 hover:text-red-100 hover:cursor-pointer p-1 rounded"
