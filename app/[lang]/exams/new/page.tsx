@@ -22,8 +22,6 @@ export default function NewExamPage() {
     description: "",
     year: new Date().getFullYear(),
     public: false,
-    expression: [],
-    questions: [],
   });
 
   const examSchema = z.object({
@@ -36,14 +34,12 @@ export default function NewExamPage() {
       .int()
       .min(1801, { message: dict?.exams.createExam.validYear }),
     public: z.boolean(),
-    expression: z.array(z.any()).optional(),
-    questions: z.array(z.any()).optional(),
   });
 
   const handleChange = (
     e: React.ChangeEvent<
       HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
-    >
+    >,
   ) => {
     const { name, value, type } = e.target;
     const target = e.target as HTMLInputElement;
@@ -54,8 +50,8 @@ export default function NewExamPage() {
         type === "checkbox"
           ? target.checked
           : name === "year"
-          ? parseInt(value)
-          : value,
+            ? parseInt(value, 10)
+            : value,
     }));
   };
 
@@ -65,7 +61,6 @@ export default function NewExamPage() {
     setLoading(true);
 
     try {
-      // Validate with Zod
       const parseResult = examSchema.safeParse(formData);
       if (!parseResult.success) {
         const zodError = parseResult.error;
@@ -75,7 +70,6 @@ export default function NewExamPage() {
         return;
       }
 
-      // Fetch the API endpoint to create exam
       const response = await fetch("/api/exams", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -89,7 +83,23 @@ export default function NewExamPage() {
 
       const { _id } = await response.json();
 
-      // Redirect to the new exam
+      const diagramResponse = await fetch("/api/diagrams", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          exam: _id,
+          nodes: [],
+          edges: [],
+        }),
+      });
+
+      if (!diagramResponse.ok) {
+        const diagramError = await diagramResponse.json();
+        throw new Error(
+          diagramError.error || "Exam created, but failed to create diagram",
+        );
+      }
+
       router.push(`/${lang}/exams/${_id}`);
     } catch (err) {
       setError((err as Error).message || "Error creating exam");
@@ -131,7 +141,6 @@ export default function NewExamPage() {
           onSubmit={handleSubmit}
           className="bg-gray-800/50 backdrop-blur border border-gray-700 rounded-lg p-8 space-y-6"
         >
-          {/* Title */}
           <div>
             <label className="block text-sm font-medium text-gray-300 mb-2">
               {dict?.exams.createExam.title} *
@@ -147,7 +156,6 @@ export default function NewExamPage() {
             />
           </div>
 
-          {/* Subtitle */}
           <div>
             <label className="block text-sm font-medium text-gray-300 mb-2">
               {dict?.exams.createExam.subtitle} *
@@ -162,7 +170,6 @@ export default function NewExamPage() {
             />
           </div>
 
-          {/* Description */}
           <div>
             <label className="block text-sm font-medium text-gray-300 mb-2">
               {dict?.exams.createExam.description} *
@@ -178,7 +185,6 @@ export default function NewExamPage() {
             />
           </div>
 
-          {/* Instructions */}
           <div>
             <label className="block text-sm font-medium text-gray-300 mb-2">
               {dict?.exams.createExam.instructions} *
@@ -193,7 +199,6 @@ export default function NewExamPage() {
             />
           </div>
 
-          {/* Year */}
           <div>
             <label className="block text-sm font-medium text-gray-300 mb-2">
               {dict?.exams.createExam.year} *
@@ -209,7 +214,6 @@ export default function NewExamPage() {
             />
           </div>
 
-          {/* Public/Private */}
           <div>
             <label className="flex items-center gap-3 cursor-pointer">
               <input
@@ -228,7 +232,6 @@ export default function NewExamPage() {
             </p>
           </div>
 
-          {/* Submit Button */}
           <div className="flex gap-4 pt-6">
             <button
               type="submit"
@@ -243,7 +246,6 @@ export default function NewExamPage() {
             </button>
           </div>
 
-          {/* Note */}
           <div className="mt-8 p-4 bg-blue-500/10 border border-blue-500/20 rounded-lg">
             <p className="text-sm text-blue-300">
               <strong>{dict?.exams.createExam.note}:</strong>{" "}

@@ -58,6 +58,11 @@ export type Dictionary = {
     };
     editExam: {
       title: string;
+      diagram: {
+        title: string;
+        error: string;
+        loading: string;
+      };
       expression: {
         title: string;
         validId: string;
@@ -104,4 +109,5 @@ export type Dictionary = {
     };
   };
   loading: string;
+  save: string;
 };

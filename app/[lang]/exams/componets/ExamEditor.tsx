@@ -1,14 +1,19 @@
 "use client";
 
 import { useState } from "react";
-import { FaSave, FaSpinner } from "react-icons/fa";
+import {
+  FaSave,
+  FaSpinner,
+  FaChevronLeft,
+  FaChevronRight,
+} from "react-icons/fa";
 
 import ErrorMessage from "@/components/ErrorMessage";
-import { Exam, QuestionInput } from "@/lib/types/exam";
-import Expressions from "./Expressions";
-import Questions from "./Questions";
+import { Exam } from "@/lib/types/exam";
 import { toast } from "sonner";
 import useDictionary from "@/lib/hooks/useDictionary";
+import Diagram from "./Diagram";
+import ExamFormPanel from "./ExamFormPanel";
 
 export default function ExamEditor({
   initialExam,
@@ -16,181 +21,49 @@ export default function ExamEditor({
   initialExam: Exam | null;
 }) {
   const { dict } = useDictionary();
+  const [panelOpen, setPanelOpen] = useState(true);
 
-  const [saving, setSaving] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  if (!initialExam) return null;
 
-  const [title, setTitle] = useState(initialExam?.title ?? "");
-  const [subtitle, setSubtitle] = useState(initialExam?.subtitle ?? "");
-  const [instructions, setInstructions] = useState(
-    initialExam?.instructions ?? ""
+  return (
+    <div className="space-y-4">
+      <ErrorMessageSlot />
+
+      <div className="flex gap-4 min-h-[70vh]">
+        {/* Panel del formulario — colapsable */}
+        <aside
+          className={[
+            "transition-all duration-300 ease-in-out overflow-hidden",
+            panelOpen ? "w-full max-w-md opacity-100" : "w-0 opacity-0",
+          ].join(" ")}
+        >
+          <ExamFormPanel initialExam={initialExam} />
+        </aside>
+
+        {/* Toggle */}
+        <button
+          type="button"
+          onClick={() => setPanelOpen((v) => !v)}
+          className="self-start mt-2 px-2 py-3 bg-gray-800/70 border border-gray-700 rounded-lg text-gray-300 hover:text-white hover:bg-gray-700/70"
+          aria-label={panelOpen ? "Ocultar detalles" : "Mostrar detalles"}
+        >
+          {panelOpen ? <FaChevronLeft /> : <FaChevronRight />}
+        </button>
+
+        {/* Diagrama — ocupa el resto */}
+        <section className="flex-1 min-w-0 bg-gray-800/50 backdrop-blur border border-gray-700 rounded-lg p-4">
+          <Diagram
+            examId={initialExam._id}
+            initialDiagram={initialExam.diagram ?? null}
+            setError={() => {}}
+          />
+        </section>
+      </div>
+    </div>
   );
-  const [description, setDescription] = useState(
-    initialExam?.description ?? ""
-  );
-  const [year, setYear] = useState(
-    initialExam?.year ?? new Date().getFullYear()
-  );
-  const [isPublic, setIsPublic] = useState(!!initialExam?.public);
+}
 
-  const [questions, setQuestions] = useState<QuestionInput[]>(
-    (initialExam?.questions ?? []).map((q) => ({ ...q }))
-  );
-
-  const onSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setSaving(true);
-    setError(null);
-
-    const payload = {
-      title,
-      subtitle,
-      instructions,
-      description,
-      year,
-      public: isPublic,
-      questions,
-    };
-
-    try {
-      const res = await fetch(`/api/exams/${initialExam?._id}`, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-      });
-
-      if (!res.ok) {
-        const txt = await res.text();
-        throw new Error(txt || "Error al guardar");
-      }
-
-      toast.success(`Exam "${title}" saved!`);
-    } catch (err: unknown) {
-      setError((err as Error).message || String(err));
-    } finally {
-      setSaving(false);
-    }
-  };
-
-  return initialExam ? (
-    <>
-      {error && <ErrorMessage error={error} onClose={() => setError("")} />}
-
-      <form
-        onSubmit={onSubmit}
-        className="bg-gray-800/50 backdrop-blur border border-gray-700 rounded-lg p-8 space-y-6"
-      >
-        <div>
-          <label className="block text-sm font-medium text-gray-300 mb-2">
-            {dict?.exams.createExam.title} *
-          </label>
-          <input
-            type="text"
-            name="title"
-            value={title}
-            onChange={(e) => setTitle(e.target.value)}
-            placeholder={dict?.exams.createExam.title}
-            className="w-full px-4 py-2 bg-gray-700/50 border border-gray-600 rounded-lg text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent"
-            required
-          />
-        </div>
-        <div>
-          <label className="block text-sm font-medium text-gray-300 mb-2">
-            {dict?.exams.createExam.subtitle} *
-          </label>
-          <input
-            type="text"
-            name="subtitle"
-            value={subtitle}
-            onChange={(e) => setSubtitle(e.target.value)}
-            placeholder={dict?.exams.createExam.subtitle}
-            className="w-full px-4 py-2 bg-gray-700/50 border border-gray-600 rounded-lg text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent"
-            required
-          />
-        </div>
-        <div>
-          <label className="block text-sm font-medium text-gray-300 mb-2">
-            {dict?.exams.createExam.description} *
-          </label>
-          <textarea
-            name="description"
-            value={description}
-            onChange={(e) => setDescription(e.target.value)}
-            placeholder={dict?.exams.createExam.description}
-            rows={4}
-            className="w-full px-4 py-2 bg-gray-700/50 border border-gray-600 rounded-lg text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent resize-none"
-            required
-          />
-        </div>
-        <div>
-          <label className="block text-sm font-medium text-gray-300 mb-2">
-            {dict?.exams.createExam.instructions} *
-          </label>
-          <textarea
-            name="instructions"
-            value={instructions}
-            onChange={(e) => setInstructions(e.target.value)}
-            placeholder={dict?.exams.createExam.instructions}
-            rows={3}
-            className="w-full px-4 py-2 bg-gray-700/50 border border-gray-600 rounded-lg text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent resize-none"
-          />
-        </div>
-        <div>
-          <label className="block text-sm font-medium text-gray-300 mb-2">
-            {dict?.exams.createExam.year} *
-          </label>
-          <input
-            type="number"
-            name="year"
-            value={year}
-            onChange={(e) => setYear(Number(e.target.value))}
-            min="1900"
-            max={new Date().getFullYear() + 10}
-            className="w-full px-4 py-2 bg-gray-700/50 border border-gray-600 rounded-lg text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent"
-          />
-        </div>
-        <div>
-          <label className="flex items-center gap-3 cursor-pointer">
-            <input
-              type="checkbox"
-              name="public"
-              checked={isPublic}
-              onChange={(e) => setIsPublic(e.target.checked)}
-              className="w-4 h-4 bg-gray-700 border border-gray-600 rounded focus:ring-2 focus:ring-green-500"
-            />
-            <span className="text-sm font-medium text-gray-300">
-              {dict?.exams.createExam.public}
-            </span>
-          </label>
-          <p className="text-xs text-gray-500 mt-1">
-            {dict?.exams.createExam.publicMsg}
-          </p>
-        </div>
-
-        <div className="flex">
-          <button
-            disabled={saving}
-            className="mx-auto px-6 py-6 bg-green-600/50 text-gray-100 hover:cursor-pointer hover:bg-green-600/80 rounded-xl"
-            aria-label="Save"
-          >
-            {saving ? (
-              <FaSpinner className="animate-spin" size={24} />
-            ) : (
-              <FaSave size={24} />
-            )}
-          </button>
-        </div>
-        <Expressions
-          examId={initialExam?._id ?? ""}
-          expressions={initialExam?.expression}
-          setError={setError}
-        />
-        <Questions
-          examId={initialExam?._id ?? ""}
-          questions={questions}
-          onChange={(q) => setQuestions(q)}
-        />
-      </form>
-    </>
-  ) : null;
+// Placeholder — en tu código real este error vive en el form y en el diagram
+function ErrorMessageSlot() {
+  return null;
 }

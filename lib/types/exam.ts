@@ -1,5 +1,5 @@
 import { User } from "./user";
-import { Answer, Operator } from "./exam_enums";
+import { Diagram } from "./diagram";
 
 export type CreateExamInput = {
   title: string;
@@ -8,8 +8,6 @@ export type CreateExamInput = {
   description: string;
   year: number;
   public: boolean;
-  expression?: ExpressionInput[];
-  questions?: QuestionInput[];
 };
 
 export type UpdateExamPropertiesInput = {
@@ -22,30 +20,6 @@ export type UpdateExamPropertiesInput = {
   public?: boolean;
 };
 
-export type ExpressionInput = {
-  id: string;
-  operator: Operator;
-  value: string | boolean | number;
-  label: string;
-  reference?: string;
-  variable: string;
-};
-
-export type AnswerOptionInput = {
-  id: string;
-  value: string;
-  content: string;
-};
-
-export type QuestionInput = {
-  id: string;
-  text: string;
-  expression: ExpressionInput;
-  answer: Answer;
-  reference?: string;
-  answers?: AnswerOptionInput[];
-};
-
 export interface Exam {
   _id: string;
   title: string;
@@ -55,8 +29,7 @@ export interface Exam {
   author: User;
   year: number;
   public: boolean;
-  expression: ExpressionInput[];
-  questions: QuestionInput[];
+  diagram?: Diagram | null;
   createdAt: string;
   updatedAt: string;
 }

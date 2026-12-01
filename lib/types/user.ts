@@ -4,10 +4,12 @@ export interface User {
   email: string;
   role: number;
   status: number;
+  firebaseUid?: string | null;
+  displayName?: string | null;
+  photoURL?: string | null;
+  provider?: string;
+  emailVerified?: boolean;
+  lastLogin?: string | null;
   createdAt: string;
   updatedAt: string;
-}
-
-export interface UsersResponse {
-  exams: User[];
 }

@@ -20,8 +20,8 @@ export default async function Page({ params }: Props) {
       {error ? (
         <ErrorMessage error={error.message} />
       ) : (
-        <div className="min-h-screen px-4 sm:px-6 lg:px-8 bg-gray-900/20 mt-30">
-          <div className="max-w-2xl mx-auto">
+        <div className="min-h-screen px-4 sm:px-6 lg:px-8 bg-gray-900/20 mt-10">
+          <div className="w-full px-4 mx-auto">
             <div className="flex items-center justify-between mb-8">
               <h1 className="text-4xl font-bold text-gray-100">
                 {dict?.exams.editExam.title}

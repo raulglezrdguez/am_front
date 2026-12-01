@@ -54,6 +54,11 @@
     },
     "editExam": {
       "title": "Modifier l'examen",
+      "diagram": {
+        "title": "Diagramme",
+        "error": "Erreur lors du chargement du diagramme",
+        "loading": "Chargement du diagramme..."
+      },
       "expression": {
         "title": "Expressions",
         "validId": "L'id est requis",
@@ -99,5 +104,6 @@
       }
     }
   },
-  "loading": "Chargement..."
+  "loading": "Chargement...",
+  "save": "Enregistrer"
 }

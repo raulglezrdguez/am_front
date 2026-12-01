@@ -54,6 +54,11 @@
     },
     "editExam": {
       "title": "Edit examen",
+      "diagram": {
+        "title": "Diagram",
+        "error": "Error loading diagram",
+        "loading": "Loading diagram..."
+      },
       "expression": {
         "title": "Expressions",
         "validId": "id is required",
@@ -99,5 +104,6 @@
       }
     }
   },
-  "loading": "Loading..."
+  "loading": "Loading...",
+  "save": "Save"
 }

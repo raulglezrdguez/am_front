@@ -16,9 +16,11 @@ export const GET_EXAMS = gql`
       public
       author {
         name
-        email
       }
       year
+      diagram {
+        _id
+      }
     }
   }
 `;
@@ -34,9 +36,11 @@ export const MY_EXAMS = gql`
       public
       author {
         name
-        email
       }
       year
+      diagram {
+        _id
+      }
     }
   }
 `;
@@ -53,7 +57,9 @@ export const GET_EXAM = gql`
       year
       author {
         name
-        email
+      }
+      diagram {
+        _id
       }
     }
   }
@@ -85,133 +91,6 @@ export const UPDATE_EXAM_PROPERTIES_MUTATION = gql`
       description
       public
       year
-    }
-  }
-`;
-
-export const CREATE_EXAM_EXPRESSION_MUTATION = gql`
-  mutation createExamExpression($id: ID!, $input: [ExpressionInput!]!) {
-    createExamExpression(id: $id, input: $input) {
-      _id
-      expression {
-        id
-        operator
-        value
-        label
-        reference
-        variable
-      }
-    }
-  }
-`;
-
-export const CREATE_EXAM_QUESTION_MUTATION = gql`
-  mutation createExamQuestion($id: ID!, $input: [QuestionInput!]!) {
-    createExamQuestion(id: $id, input: $input) {
-      _id
-      questions {
-        id
-        text
-        expression {
-          variable
-          operator
-          value
-        }
-        answer
-        reference
-        answers {
-          id
-          value
-          content
-        }
-      }
-    }
-  }
-`;
-
-export const UPDATE_EXAM_QUESTION_MUTATION = gql`
-  mutation updateExamQuestionId(
-    $id: ID!
-    $questionId: String!
-    $input: QuestionInput!
-  ) {
-    updateExamQuestionId(id: $id, questionId: $questionId, input: $input) {
-      _id
-      questions {
-        id
-        text
-        expression {
-          variable
-          operator
-          value
-        }
-        answer
-        reference
-        answers {
-          id
-          value
-          content
-        }
-      }
-    }
-  }
-`;
-
-export const UPDATE_EXAM_EXPRESSION_MUTATION = gql`
-  mutation updateExamExpression($id: ID!, $input: ExpressionInput!) {
-    updateExamExpression(id: $id, input: $input) {
-      _id
-      expression {
-        id
-        operator
-        value
-        label
-        reference
-        variable
-      }
-    }
-  }
-`;
-
-export const DELETE_EXAM_EXPRESSION_MUTATION = gql`
-  mutation deleteExamExpression($id: ID!, $expressionId: String!) {
-    deleteExamExpression(id: $id, expressionId: $expressionId) {
-      _id
-      expression {
-        id
-        operator
-        value
-        label
-        reference
-        variable
-      }
-    }
-  }
-`;
-
-export const DELETE_EXAM_QUESTION_MUTATION = gql`
-  mutation deleteExamQuestion($id: ID!, $questionId: String!) {
-    deleteExamQuestion(id: $id, questionId: $questionId) {
-      _id
-      questions {
-        id
-        text
-        expression {
-          id
-          operator
-          value
-          label
-          reference
-          variable
-        }
-        answer
-        reference
-        answers {
-          id
-          value
-          content
-        }
-      }
     }
   }
 `;

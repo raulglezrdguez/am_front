@@ -54,6 +54,11 @@
     },
     "editExam": {
       "title": "Prüfung bearbeiten",
+      "diagram": {
+        "title": "Diagramm",
+        "error": "Fehler beim Laden des Diagramms",
+        "loading": "Diagramm wird geladen..."
+      },
       "expression": {
         "title": "Ausdrücke",
         "validId": "ID ist erforderlich",
@@ -99,5 +104,6 @@
       }
     }
   },
-  "loading": "Wird geladen..."
+  "loading": "Wird geladen...",
+  "save": "Speichern"
 }

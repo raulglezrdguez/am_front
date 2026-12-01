@@ -12,3 +12,12 @@ export enum Answer {
   TEXT = "TEXT",
   NUMBER = "NUMBER",
 }
+
+export enum Node {
+  INPUT = "input",
+  QUESTION = "question",
+  HTTP_REQUEST = "http_request",
+  GEMINI_INFO = "gemini_info",
+  GEMINI = "gemini",
+  OUTPUT = "output",
+}
