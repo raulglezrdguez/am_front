@@ -106,6 +106,7 @@ export async function getDiagram(examId: string) {
     const { data } = await serverClient.query<DiagramByExamResponse>({
       query: DIAGRAM_BY_EXAM_QUERY,
       context: {
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
         fetchOptions: {
           next: { revalidate: 0 },
         },

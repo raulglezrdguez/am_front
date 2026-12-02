@@ -1,115 +1,148 @@
 "use client";
 
+import { useState } from "react";
+import { Save } from "lucide-react";
 import {
   HTTP_METHODS,
   HttpMethod,
   HttpNodeData,
   RESPONSE_TYPES,
+  ResponseType,
 } from "@/types/flow";
-import { useEffect, useState } from "react";
-import { Button } from "../ui/button";
-import { Save } from "lucide-react";
 import { useFlowStore } from "@/lib/stores/flowStore";
+import useDictionary from "@/lib/hooks/useDictionary";
 
 type Props = { data: HttpNodeData | null; id: string };
 
+const inputClass =
+  "text-sm text-white bg-gray-900/80 border border-gray-600 focus:outline-none focus:ring-2 focus:ring-green-500 rounded-lg p-2 w-full";
+
 const HttpNodeProperties = ({ data, id }: Props) => {
   const updateNodeData = useFlowStore((state) => state.updateNodeData);
+  const setNodeSelected = useFlowStore((state) => state.setNodeSelected);
+  const { dict } = useDictionary();
 
-  const [nodeId, setNodeId] = useState<string>(id || "");
-  const [endpoint, setEndpoint] = useState<string>(data?.endpoint || "");
-  const [method, setMethod] = useState<string>(data?.method || "");
-  const [responseType, setResponseType] = useState<string>(
-    data?.responseType || "",
+  const [nodeId, setNodeId] = useState<string>(id);
+  const [label, setLabel] = useState<string>(data?.label ?? "");
+  const [endpoint, setEndpoint] = useState<string>(data?.endpoint ?? "");
+  const [method, setMethod] = useState<HttpMethod>(data?.method || "GET");
+  const [responseType, setResponseType] = useState<ResponseType>(
+    data?.responseType || "json",
   );
-
-  useEffect(() => {
-    const update = () => {
-      setEndpoint(data?.endpoint || "");
-      setMethod(data?.method || "");
-      setResponseType(data?.responseType || "");
-    };
-    if (data) update();
-  }, [data]);
 
   if (!data) return null;
 
   const handleSave = () => {
-    updateNodeData(id, nodeId, { endpoint, method, responseType });
+    const trimmedId = nodeId.trim() || id;
+    const updatedData: HttpNodeData = {
+      ...data,
+      label,
+      endpoint,
+      method,
+      responseType,
+    };
+
+    updateNodeData(id, trimmedId, { label, endpoint, method, responseType });
+    setNodeSelected({
+      id: trimmedId,
+      type: "http_request",
+      position: useFlowStore.getState().nodes.find((n) => n.id === trimmedId)
+        ?.position ?? { x: 0, y: 0 },
+      data: updatedData,
+    });
   };
 
   return (
-    <div className="flex flex-col border rounded-2xl px-4 py-2">
-      <h2 className="text-gray-200">HTTP Node</h2>
-      <hr />
-      <label htmlFor="nodeId" className="hover:cursor-pointer">
-        <p className="block text-gray-400 text-sm m-2">Node Id:</p>
+    <div className="flex flex-col gap-3 border border-gray-700 bg-gray-800/60 rounded-2xl p-4 text-gray-200">
+      <h2 className="text-base font-semibold text-gray-100 border-b border-gray-700 pb-2">
+        HTTP Node
+      </h2>
+
+      <label htmlFor="http-node-id" className="block">
+        <span className="block text-gray-400 text-sm mb-1">Node Id:</span>
         <input
-          id="nodeId"
+          id="http-node-id"
           name="nodeId"
           type="text"
           placeholder="nodeId..."
           required
           value={nodeId}
           onChange={(e) => setNodeId(e.target.value)}
-          className="text-sm text-gray-200 focus:ring-gray-500 border-gray-300 rounded p-2 w-full"
+          className={inputClass}
         />
       </label>
-      <label htmlFor="endpoint" className="hover:cursor-pointer">
-        <p className="block text-gray-400 text-sm m-2">Endpoint:</p>
+
+      <label htmlFor="http-node-label" className="block">
+        <span className="block text-gray-400 text-sm mb-1">Label:</span>
         <input
-          id="endpoint"
+          id="http-node-label"
+          name="label"
+          type="text"
+          placeholder="label..."
+          required
+          value={label}
+          onChange={(e) => setLabel(e.target.value)}
+          className={inputClass}
+        />
+      </label>
+
+      <label htmlFor="http-node-endpoint" className="block">
+        <span className="block text-gray-400 text-sm mb-1">Endpoint:</span>
+        <input
+          id="http-node-endpoint"
           name="endpoint"
           type="text"
           placeholder="endpoint..."
           required
           value={endpoint}
           onChange={(e) => setEndpoint(e.target.value)}
-          className="text-sm text-gray-200 focus:ring-gray-500 border-gray-300 rounded p-2 w-full"
+          className={inputClass}
         />
       </label>
 
-      <label htmlFor="method" className="hover:cursor-pointer">
-        <p className="block text-gray-400 text-sm m-2">Method:</p>
+      <label htmlFor="http-node-method" className="block">
+        <span className="block text-gray-400 text-sm mb-1">Method:</span>
         <select
-          id={"method"}
-          name={"method"}
-          value={method || "GET"}
+          id="http-node-method"
+          name="method"
+          value={method}
           onChange={(e) => setMethod(e.target.value as HttpMethod)}
-          className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+          className="w-full text-white bg-gray-900 border border-gray-600 px-3 py-2 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500"
         >
-          {HTTP_METHODS.map((method) => (
-            <option key={method} value={method}>
-              {method}
+          {HTTP_METHODS.map((m) => (
+            <option key={m} value={m} className="bg-gray-900 text-white">
+              {m}
             </option>
           ))}
         </select>
       </label>
 
-      <label htmlFor="responseType" className="hover:cursor-pointer">
-        <p className="block text-gray-400 text-sm m-2">Response type:</p>
+      <label htmlFor="http-node-response-type" className="block">
+        <span className="block text-gray-400 text-sm mb-1">Response type:</span>
         <select
-          id={"responseType"}
-          name={"responseType"}
-          value={responseType || "json"}
+          id="http-node-response-type"
+          name="responseType"
+          value={responseType}
           onChange={(e) => setResponseType(e.target.value as ResponseType)}
-          className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+          className="w-full text-white bg-gray-900 border border-gray-600 px-3 py-2 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500"
         >
           {RESPONSE_TYPES.map((rt) => (
-            <option key={rt} value={rt}>
+            <option key={rt} value={rt} className="bg-gray-900 text-white">
               {rt}
             </option>
           ))}
         </select>
       </label>
 
-      <Button
-        variant={"outline"}
+      <button
+        type="button"
         onClick={handleSave}
-        className="w-24 self-center text-gray-200 hover:text-green-200 hover:cursor-pointer mt-4 transition-colors duration-300 ease-in-out"
+        aria-label="Save node properties"
+        className="mt-2 self-center px-4 py-2 bg-green-600 hover:bg-green-500 text-white font-medium rounded-lg flex items-center gap-2 cursor-pointer transition-colors"
       >
-        <Save size={14} />
-      </Button>
+        <Save size={16} />
+        <span>{dict?.save ?? "Save"}</span>
+      </button>
     </div>
   );
 };

@@ -1,111 +1,127 @@
 "use client";
 
+import { useEffect, useState } from "react";
+import { Check, Save, XCircle } from "lucide-react";
 import {
   QUESTION_TYPES,
   QuestionNodeData,
   QuestionOption,
   QuestionType,
 } from "@/types/flow";
-import { useEffect, useState } from "react";
-import { Button } from "../ui/button";
-import { Save, XCircle, Check } from "lucide-react";
 import { useFlowStore } from "@/lib/stores/flowStore";
+import useDictionary from "@/lib/hooks/useDictionary";
 
 type Props = { data: QuestionNodeData | null; id: string };
 
+const inputClass =
+  "text-sm text-white bg-gray-900/80 border border-gray-600 focus:outline-none focus:ring-2 focus:ring-green-500 rounded-lg p-2 w-full";
+
 const QuestionNodeProperties = ({ data, id }: Props) => {
   const updateNodeData = useFlowStore((state) => state.updateNodeData);
+  const setNodeSelected = useFlowStore((state) => state.setNodeSelected);
+  const { dict } = useDictionary();
 
-  const [nodeId, setNodeId] = useState<string>(id || "");
-  const [question, setQuestion] = useState<string>(data?.question || "");
-  const [questionType, setQuestionType] = useState<string>(
-    data?.questionType || "",
+  const [nodeId, setNodeId] = useState<string>(id);
+  const [question, setQuestion] = useState<string>(data?.question ?? "");
+  const [questionType, setQuestionType] = useState<QuestionType>(
+    (data?.questionType as QuestionType) || "text",
   );
-  const [options, setOptions] = useState<QuestionOption[]>(data?.options || []);
+  const [options, setOptions] = useState<QuestionOption[]>(data?.options ?? []);
   const [newId, setNewId] = useState<string>("");
   const [newValue, setNewValue] = useState<string>("");
-
-  useEffect(() => {
-    const update = () => {
-      setQuestion(data?.question || "");
-      setQuestionType(data?.questionType || "");
-      setOptions(data?.options || []);
-    };
-    if (data) update();
-  }, [data]);
 
   if (!data) return null;
 
   const handleSave = () => {
-    updateNodeData(id, nodeId, { question, questionType, options });
-  };
+    const trimmedId = nodeId.trim() || id;
+    const updatedData: QuestionNodeData = {
+      ...data,
+      question,
+      questionType,
+      options: questionType === "select" ? options : undefined,
+    };
 
-  const setOption = (id: string, newId: string, newValue: string) => {
-    const opts = options.map((opt) => {
-      if (opt.id === id) {
-        opt.id = newId;
-        opt.value = newValue;
-      }
-      return opt;
+    updateNodeData(id, trimmedId, {
+      question: updatedData.question,
+      questionType: updatedData.questionType,
+      options: updatedData.options,
     });
-
-    setOptions(opts);
+    setNodeSelected({
+      id: trimmedId,
+      type: "question",
+      position: useFlowStore.getState().nodes.find((n) => n.id === trimmedId)
+        ?.position ?? { x: 0, y: 0 },
+      data: updatedData,
+    });
   };
 
-  const removeOption = (id: string) => {
-    const opts = options.filter((opt) => opt.id !== id);
-    setOptions(opts);
+  const setOption = (optId: string, nextId: string, nextValue: string) => {
+    setOptions((prev) =>
+      prev.map((opt) =>
+        opt.id === optId ? { ...opt, id: nextId, value: nextValue } : opt,
+      ),
+    );
+  };
+
+  const removeOption = (optId: string) => {
+    setOptions((prev) => prev.filter((opt) => opt.id !== optId));
   };
 
   const addOption = () => {
-    if (!newId || !newValue) return;
-    setOptions([...options, { id: newId, value: newValue }]);
+    if (!newId.trim() || !newValue.trim()) return;
+    setOptions((prev) => [
+      ...prev,
+      { id: newId.trim(), value: newValue.trim() },
+    ]);
     setNewId("");
     setNewValue("");
   };
 
   return (
-    <div className="flex flex-col border rounded-2xl px-4 py-2">
-      <h2 className="text-gray-200">Question Node</h2>
-      <hr />
-      <label htmlFor="nodeId" className="hover:cursor-pointer">
-        <p className="block text-gray-400 text-sm m-2">Node Id:</p>
+    <div className="flex flex-col gap-3 border border-gray-700 bg-gray-800/60 rounded-2xl p-4 text-gray-200">
+      <h2 className="text-base font-semibold text-gray-100 border-b border-gray-700 pb-2">
+        Question Node
+      </h2>
+
+      <label htmlFor="question-node-id" className="block">
+        <span className="block text-gray-400 text-sm mb-1">Node Id:</span>
         <input
-          id="nodeId"
+          id="question-node-id"
           name="nodeId"
           type="text"
           placeholder="nodeId..."
           required
           value={nodeId}
           onChange={(e) => setNodeId(e.target.value)}
-          className="text-sm text-gray-200 focus:ring-gray-500 border-gray-300 rounded p-2 w-full"
+          className={inputClass}
         />
       </label>
-      <label htmlFor="question" className="hover:cursor-pointer">
-        <p className="block text-gray-400 text-sm m-2">Question:</p>
+
+      <label htmlFor="question-node-text" className="block">
+        <span className="block text-gray-400 text-sm mb-1">Question:</span>
         <input
-          id="question"
+          id="question-node-text"
           name="question"
           type="text"
           placeholder="question..."
           required
           value={question}
           onChange={(e) => setQuestion(e.target.value)}
-          className="text-sm text-gray-200 focus:ring-gray-500 border-gray-300 rounded p-2 w-full"
+          className={inputClass}
         />
       </label>
 
-      <label htmlFor="questionType" className="hover:cursor-pointer">
-        <p className="block text-gray-400 text-sm m-2">Question type:</p>
+      <label htmlFor="question-node-type" className="block">
+        <span className="block text-gray-400 text-sm mb-1">Question type:</span>
         <select
-          id={"questionType"}
-          name={"questionType"}
-          value={questionType || ""}
+          id="question-node-type"
+          name="questionType"
+          value={questionType}
           onChange={(e) => setQuestionType(e.target.value as QuestionType)}
-          className="w-full text-gray-200 px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+          className="w-full text-white bg-gray-900 border border-gray-600 px-3 py-2 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500"
         >
           {QUESTION_TYPES.map((qt) => (
-            <option key={qt} value={qt}>
+            <option key={qt} value={qt} className="bg-gray-900 text-white">
               {qt}
             </option>
           ))}
@@ -113,83 +129,71 @@ const QuestionNodeProperties = ({ data, id }: Props) => {
       </label>
 
       {questionType === "select" && (
-        <>
-          <h2 className="text-gray-400">Options</h2>
-          {options.map((opt) => (
-            <div
-              key={opt.id}
-              className="flex flex-row justify-center align-middle items-center mt-2"
-            >
+        <div className="space-y-2 pt-1">
+          <h3 className="text-sm font-medium text-gray-300">Options</h3>
+          {options.map((opt, idx) => (
+            <div key={`${opt.id}-${idx}`} className="flex items-center gap-2">
               <input
-                id={opt.id}
-                name={opt.id}
                 type="text"
                 placeholder="id..."
-                required
                 value={opt.id}
                 onChange={(e) => setOption(opt.id, e.target.value, opt.value)}
-                className="text-sm text-gray-200 focus:ring-gray-500 border-gray-300 rounded p-2 max-w-12"
-                autoFocus
+                className={`${inputClass} max-w-16`}
               />
               <input
-                id={opt.value}
-                name={opt.value}
                 type="text"
                 placeholder="value..."
-                required
                 value={opt.value}
                 onChange={(e) => setOption(opt.id, opt.id, e.target.value)}
-                className="text-sm text-gray-200 focus:ring-gray-500 border-gray-300 rounded p-2 w-full"
+                className={inputClass}
               />
-              <Button
-                variant={"outline"}
+              <button
+                type="button"
                 onClick={() => removeOption(opt.id)}
-                className="hover:cursor-pointer ml-2 text-red-400 hover:text-red-200 transition-colors duration-300 ease-in-out"
+                className="p-2 text-red-400 hover:text-red-200 cursor-pointer"
+                aria-label="Remove option"
               >
-                <XCircle size={14} />
-              </Button>
+                <XCircle size={16} />
+              </button>
             </div>
           ))}
-          <div className="flex flex-row justify-center align-middle items-center mt-2">
+
+          <div className="flex items-center gap-2">
             <input
-              id={"newId"}
-              name={"newId"}
               type="text"
               placeholder="id..."
-              required
               value={newId}
               onChange={(e) => setNewId(e.target.value)}
-              className="text-sm text-gray-200 focus:ring-gray-500 border-gray-300 rounded p-2 max-w-12"
-              autoFocus
+              className={`${inputClass} max-w-16`}
             />
             <input
-              id={"newValue"}
-              name={"newValue"}
               type="text"
               placeholder="value..."
-              required
               value={newValue}
               onChange={(e) => setNewValue(e.target.value)}
-              className="text-sm text-gray-200 focus:ring-gray-500 border-gray-300 rounded p-2 w-full"
+              className={inputClass}
             />
-            <Button
-              variant={"outline"}
+            <button
+              type="button"
               onClick={addOption}
-              className="hover:cursor-pointer ml-2 text-green-400 hover:text-green-200 transition-colors duration-300 ease-in-out"
+              className="p-2 text-green-400 hover:text-green-200 cursor-pointer"
+              aria-label="Add option"
             >
-              <Check size={14} />
-            </Button>
+              <Check size={16} />
+            </button>
           </div>
-        </>
+        </div>
       )}
 
-      <Button
-        variant={"outline"}
+      <button
+        type="button"
         onClick={handleSave}
-        className="w-24 self-center text-gray-200 hover:text-green-200 hover:cursor-pointer mt-4 transition-colors duration-300 ease-in-out"
+        aria-label="Save node properties"
+        className="mt-2 self-center px-4 py-2 bg-green-600 hover:bg-green-500 text-white font-medium rounded-lg flex items-center gap-2 cursor-pointer transition-colors"
       >
-        <Save size={14} />
-      </Button>
+        <Save size={16} />
+        <span>{dict?.save ?? "Save"}</span>
+      </button>
     </div>
   );
 };

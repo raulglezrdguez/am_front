@@ -12,17 +12,21 @@ const NodeProperties = ({ node }: Props) => {
   if (node === null) return null;
 
   if (node.type === "input")
-    return <InputNodeProperties id={node.id} data={node.data} />;
+    return <InputNodeProperties key={node.id} id={node.id} data={node.data} />;
   if (node.type === "question")
-    return <QuestionNodeProperties id={node.id} data={node.data} />;
-  if (node.type === "http-request")
-    return <HttpNodeProperties id={node.id} data={node.data} />;
-  if (node.type === "gemini-info")
-    return <GeminiInfoNodeProperties id={node.id} data={node.data} />;
+    return (
+      <QuestionNodeProperties key={node.id} id={node.id} data={node.data} />
+    );
+  if (node.type === "http_request")
+    return <HttpNodeProperties key={node.id} id={node.id} data={node.data} />;
+  if (node.type === "gemini_info")
+    return (
+      <GeminiInfoNodeProperties key={node.id} id={node.id} data={node.data} />
+    );
   if (node.type === "gemini")
-    return <GeminiNodeProperties id={node.id} data={node.data} />;
+    return <GeminiNodeProperties key={node.id} id={node.id} data={node.data} />;
   if (node.type === "output")
-    return <OutputNodeProperties id={node.id} data={node.data} />;
+    return <OutputNodeProperties key={node.id} id={node.id} data={node.data} />;
 
   return <div className="text-gray-200 text-sm">Node Properties</div>;
 };

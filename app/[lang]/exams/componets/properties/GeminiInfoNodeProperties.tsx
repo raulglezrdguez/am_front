@@ -1,64 +1,85 @@
 "use client";
 
-import { GeminiInfoNodeData } from "@/types/flow";
 import { useState } from "react";
-import { Button } from "../ui/button";
 import { Save } from "lucide-react";
+import { GeminiInfoNodeData } from "@/types/flow";
 import { useFlowStore } from "@/lib/stores/flowStore";
+import useDictionary from "@/lib/hooks/useDictionary";
 
 type Props = { data: GeminiInfoNodeData | null; id: string };
 
+const inputClass =
+  "text-sm text-white bg-gray-900/80 border border-gray-600 focus:outline-none focus:ring-2 focus:ring-green-500 rounded-lg p-2 w-full";
+
 const GeminiInfoNodeProperties = ({ data, id }: Props) => {
   const updateNodeData = useFlowStore((state) => state.updateNodeData);
+  const setNodeSelected = useFlowStore((state) => state.setNodeSelected);
+  const { dict } = useDictionary();
 
-  const [nodeId, setNodeId] = useState<string>(id || "");
-  const [label, setLabel] = useState<string>(data?.label || "");
+  const [nodeId, setNodeId] = useState<string>(id);
+  const [label, setLabel] = useState<string>(data?.label ?? "");
 
   if (!data) return null;
 
-  const handleClick = () => {
-    updateNodeData(id, nodeId, { label });
+  const handleSave = () => {
+    const trimmedId = nodeId.trim() || id;
+    const updatedData: GeminiInfoNodeData = { ...data, label };
+
+    updateNodeData(id, trimmedId, { label });
+    setNodeSelected({
+      id: trimmedId,
+      type: "gemini_info",
+      position: useFlowStore.getState().nodes.find((n) => n.id === trimmedId)
+        ?.position ?? { x: 0, y: 0 },
+      data: updatedData,
+    });
   };
 
   return (
-    <div className="flex flex-col border rounded-2xl px-4 py-2">
-      <h2 className="text-gray-200">Gemini Info Node</h2>
-      <hr />
-      <label htmlFor="nodeId" className="hover:cursor-pointer">
-        <p className="block text-gray-400 text-sm m-2">Node Id:</p>
+    <div className="flex flex-col gap-3 border border-gray-700 bg-gray-800/60 rounded-2xl p-4 text-gray-200">
+      <h2 className="text-base font-semibold text-gray-100 border-b border-gray-700 pb-2">
+        Gemini Info Node
+      </h2>
+
+      <label htmlFor="gemini-info-node-id" className="block">
+        <span className="block text-gray-400 text-sm mb-1">Node Id:</span>
         <input
-          id="nodeId"
+          id="gemini-info-node-id"
           name="nodeId"
           type="text"
           placeholder="nodeId..."
           required
           value={nodeId}
           onChange={(e) => setNodeId(e.target.value)}
-          className="text-sm text-gray-200 focus:ring-gray-500 border-gray-300 rounded p-2 w-full"
+          className={inputClass}
         />
       </label>
-      <label htmlFor="label" className="hover:cursor-pointer">
-        <p className="block text-gray-400 text-sm m-2">Label:</p>
+
+      <label htmlFor="gemini-info-node-label" className="block">
+        <span className="block text-gray-400 text-sm mb-1">Label:</span>
         <input
-          id="label"
+          id="gemini-info-node-label"
           name="label"
           type="text"
           placeholder="label..."
           required
           value={label}
           onChange={(e) => setLabel(e.target.value)}
-          className="text-sm text-gray-200 focus:ring-gray-500 border-gray-300 rounded p-2 w-full"
+          className={inputClass}
         />
       </label>
-      <Button
-        variant={"outline"}
-        onClick={handleClick}
-        className="w-24 self-center text-gray-200 hover:text-green-200 hover:cursor-pointer mt-4 transition-colors duration-300 ease-in-out"
+
+      <button
+        type="button"
+        onClick={handleSave}
+        aria-label="Save node properties"
+        className="mt-2 self-center px-4 py-2 bg-green-600 hover:bg-green-500 text-white font-medium rounded-lg flex items-center gap-2 cursor-pointer transition-colors"
       >
-        <Save size={14} />
-      </Button>
-      <hr className="mt-4" />{" "}
-      <p className="mt-2 text-sm text-gray-400">
+        <Save size={16} />
+        <span>{dict?.save ?? "Save"}</span>
+      </button>
+
+      <p className="mt-1 text-xs text-gray-400 border-t border-gray-700 pt-2">
         This node provides information for Gemini Nodes. It does not have
         configurable properties.
       </p>

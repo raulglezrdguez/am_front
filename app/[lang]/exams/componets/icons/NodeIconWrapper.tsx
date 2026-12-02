@@ -23,7 +23,7 @@ const NodeIconWrapper = ({ color, children, label }: NodeIconWrapperProps) => {
       >
         {children}
       </div>
-      <small className="mt-2 text-xs text-gray-600">{label}</small>
+      <small className="mt-2 text-xs font-medium text-gray-200">{label}</small>
     </div>
   );
 };

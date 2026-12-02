@@ -4,18 +4,22 @@ import { useState } from "react";
 import { FaSave, FaSpinner } from "react-icons/fa";
 import { toast } from "sonner";
 
-import ErrorMessage from "@/components/ErrorMessage";
 import { Exam } from "@/lib/types/exam";
 import useDictionary from "@/lib/hooks/useDictionary";
 
 const inputClass =
   "w-full px-4 py-2 bg-gray-700/50 border border-gray-600 rounded-lg text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent";
 
-export default function ExamFormPanel({ initialExam }: { initialExam: Exam }) {
+export default function ExamFormPanel({
+  initialExam,
+  onError,
+}: {
+  initialExam: Exam;
+  onError?: (message: string | null) => void;
+}) {
   const { dict } = useDictionary();
 
   const [saving, setSaving] = useState(false);
-  const [error, setError] = useState<string | null>(null);
 
   const [title, setTitle] = useState(initialExam.title ?? "");
   const [subtitle, setSubtitle] = useState(initialExam.subtitle ?? "");
@@ -31,7 +35,7 @@ export default function ExamFormPanel({ initialExam }: { initialExam: Exam }) {
   const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setSaving(true);
-    setError(null);
+    onError?.(null);
 
     try {
       const res = await fetch(`/api/exams/${initialExam._id}`, {
@@ -51,7 +55,7 @@ export default function ExamFormPanel({ initialExam }: { initialExam: Exam }) {
 
       toast.success(`Exam "${title}" saved!`);
     } catch (err) {
-      setError((err as Error).message);
+      onError?.((err as Error).message);
     } finally {
       setSaving(false);
     }
@@ -59,8 +63,6 @@ export default function ExamFormPanel({ initialExam }: { initialExam: Exam }) {
 
   return (
     <div className="space-y-4">
-      {error && <ErrorMessage error={error} onClose={() => setError(null)} />}
-
       <form
         onSubmit={onSubmit}
         className="bg-gray-800/50 backdrop-blur border border-gray-700 rounded-lg p-6 space-y-4"

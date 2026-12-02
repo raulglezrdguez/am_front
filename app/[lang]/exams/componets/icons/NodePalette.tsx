@@ -22,7 +22,7 @@ export default function NodePalette(): JSX.Element {
    */
   const onDragStart = (
     event: DragEvent<HTMLDivElement>,
-    nodeType: MyNodeType
+    nodeType: MyNodeType,
   ) => {
     event.dataTransfer.setData("application/reactflow", nodeType);
     event.dataTransfer.effectAllowed = "copy";
@@ -51,7 +51,7 @@ export default function NodePalette(): JSX.Element {
 
         <div
           draggable
-          onDragStart={(event) => onDragStart(event, "http-request")}
+          onDragStart={(event) => onDragStart(event, "http_request")}
           onDragEnd={onDragEnd}
         >
           <HttpRequestNodeIcon />
@@ -59,7 +59,7 @@ export default function NodePalette(): JSX.Element {
 
         <div
           draggable
-          onDragStart={(event) => onDragStart(event, "gemini-info")}
+          onDragStart={(event) => onDragStart(event, "gemini_info")}
           onDragEnd={onDragEnd}
         >
           <GeminiKeyNodeIcon />

@@ -1,30 +1,27 @@
-import { MyEdge } from "@/types/flow";
-import { useEffect, useState } from "react";
-import { Button } from "../ui/button";
-import { useFlowStore } from "@/lib/stores/flowStore";
+"use client";
+
+import { useState } from "react";
 import { Save } from "lucide-react";
-import { isValidJavaScriptExpression } from "@/lib/utils/utils";
 import { toast } from "sonner";
+import { MyEdge } from "@/types/flow";
+import { useFlowStore } from "@/lib/stores/flowStore";
+import { isValidJavaScriptExpression } from "@/lib/utils/utils";
+import useDictionary from "@/lib/hooks/useDictionary";
 
 type Props = { edge: MyEdge | null };
 
 const EdgeProperties = ({ edge }: Props) => {
   const updateEdgeData = useFlowStore((state) => state.updateEdgeData);
+  const setEdgeSelected = useFlowStore((state) => state.setEdgeSelected);
+  const { dict } = useDictionary();
 
   const [condition, setCondition] = useState<string>(
-    edge?.data?.condition || "",
+    edge?.data?.condition ?? "",
   );
 
-  useEffect(() => {
-    const update = () => {
-      setCondition(edge?.data?.condition || "");
-    };
-    if (edge) update();
-  }, [edge]);
+  if (!edge) return null;
 
-  if (edge === null) return null;
-
-  const handleClick = () => {
+  const handleSave = () => {
     const { result } = isValidJavaScriptExpression(condition);
     if (!result) {
       toast.error("Invalid condition expression!");
@@ -32,32 +29,41 @@ const EdgeProperties = ({ edge }: Props) => {
     }
 
     updateEdgeData(edge.id, { condition });
+    setEdgeSelected({
+      ...edge,
+      data: { ...edge.data, condition },
+    });
+    toast.success("Edge updated!");
   };
 
   return (
-    <div className="flex flex-col border rounded-2xl px-4 py-2">
-      <h2 className="text-gray-200">Edge</h2>
-      <hr />
-      <label htmlFor="condition" className="hover:cursor-pointer">
-        <p className="block text-gray-400 text-sm m-2">Condition:</p>
+    <div className="flex flex-col gap-3 border border-gray-700 bg-gray-800/60 rounded-2xl p-4 text-gray-200">
+      <h2 className="text-base font-semibold text-gray-100 border-b border-gray-700 pb-2">
+        Edge
+      </h2>
+
+      <label htmlFor="edge-condition" className="block">
+        <span className="block text-gray-400 text-sm mb-1">Condition:</span>
         <input
-          id="condition"
+          id="edge-condition"
           name="condition"
           type="text"
           placeholder="condition..."
-          required
           value={condition}
           onChange={(e) => setCondition(e.target.value)}
-          className="text-sm text-gray-200 focus:ring-gray-500 border-gray-300 rounded p-2 w-full"
+          className="text-sm text-white bg-gray-900/80 border border-gray-600 focus:outline-none focus:ring-2 focus:ring-green-500 rounded-lg p-2 w-full"
         />
       </label>
-      <Button
-        variant={"outline"}
-        onClick={handleClick}
-        className="w-24 self-center text-gray-200 hover:text-green-200 hover:cursor-pointer mt-4 transition-colors duration-300 ease-in-out"
+
+      <button
+        type="button"
+        onClick={handleSave}
+        aria-label="Save edge properties"
+        className="mt-2 self-center px-4 py-2 bg-green-600 hover:bg-green-500 text-white font-medium rounded-lg flex items-center gap-2 cursor-pointer transition-colors"
       >
-        <Save size={14} />
-      </Button>
+        <Save size={16} />
+        <span>{dict?.save ?? "Save"}</span>
+      </button>
     </div>
   );
 };

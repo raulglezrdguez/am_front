@@ -19,8 +19,8 @@ export const nodeTypeDefaults: Record<MyNodeType, NodeTypeInfo> = {
       status: "idle",
     },
   },
-  "http-request": {
-    type: "http-request",
+  http_request: {
+    type: "http_request",
     defaultData: {
       label: "API Call",
       endpoint: "https://api.ejemplo.com",
@@ -28,8 +28,8 @@ export const nodeTypeDefaults: Record<MyNodeType, NodeTypeInfo> = {
       status: "idle",
     },
   },
-  "gemini-info": {
-    type: "gemini-info",
+  gemini_info: {
+    type: "gemini_info",
     defaultData: { label: "Gemini Info" },
   },
   gemini: {
