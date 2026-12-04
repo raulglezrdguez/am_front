@@ -28,14 +28,10 @@ export const nodeTypeDefaults: Record<MyNodeType, NodeTypeInfo> = {
       status: "idle",
     },
   },
-  gemini_info: {
-    type: "gemini_info",
-    defaultData: { label: "Gemini Info" },
-  },
-  gemini: {
-    type: "gemini",
+  open_router: {
+    type: "open_router",
     defaultData: {
-      label: "Gemini service",
+      label: "OpenRouter service",
       prompt: "Prompt...",
       model: "gemini-2.5-flash",
       temperature: 1.0,

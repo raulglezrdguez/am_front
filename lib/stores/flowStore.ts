@@ -19,14 +19,11 @@ import { getNodeDataByType } from "@/lib/nodeDataGenerator";
 const DEFAULT_VIEWPORT: Viewport = { x: 0, y: 0, zoom: 1 };
 
 export function normalizeNodeType(rawType?: string): MyNodeType {
-  if (rawType === "http-request") return "http_request";
-  if (rawType === "gemini-info") return "gemini_info";
   if (
     rawType === "input" ||
     rawType === "question" ||
     rawType === "http_request" ||
-    rawType === "gemini_info" ||
-    rawType === "gemini" ||
+    rawType === "open_router" ||
     rawType === "output"
   ) {
     return rawType;

@@ -2,13 +2,12 @@ import {
   PlayCircle, // Nodo de Inicio
   MessageCircleQuestion, // Nodo de Preguntas
   Globe, // Nodo HTTP Request
-  Key, // Nodo Gemini Info (API Key)
-  Sparkles, // Nodo Gemini (Servicio Generativelanguage)
   StopCircle,
   Play, // Nodo de Finalización
+  Sparkles, // OpenRouter
 } from "lucide-react";
 
-import NodeIconWrapper from "./NodeIconWrapper"; // Asegúrate de ajustar la ruta
+import NodeIconWrapper from "./NodeIconWrapper";
 
 // Estilos comunes para los iconos
 const iconStyle = { color: "#eee", size: 18, strokeWidth: 2 };
@@ -43,26 +42,6 @@ export const HttpRequestNodeIcon = () => (
   </NodeIconWrapper>
 );
 
-// 4. Nodo de Gemini Info (API Key)
-export const GeminiKeyNodeIcon = () => (
-  <NodeIconWrapper
-    color="linear-gradient(135deg, #3b82f6, #2563eb)"
-    label="Gemini Info"
-  >
-    <Key {...iconStyle} />
-  </NodeIconWrapper>
-);
-
-// 5. Nodo de Gemini (Servicio Generativelanguage)
-export const GeminiServiceNodeIcon = () => (
-  <NodeIconWrapper
-    color="linear-gradient(135deg, #ef4444, #dc2626)"
-    label="Gemini"
-  >
-    <Sparkles {...iconStyle} />
-  </NodeIconWrapper>
-);
-
 // 6. Nodo de Finalización
 export const EndNodeIcon = () => (
   <NodeIconWrapper
@@ -79,5 +58,14 @@ export const RunNodeIcon = () => (
     label="Run"
   >
     <Play {...iconStyle} />
+  </NodeIconWrapper>
+);
+
+export const OpenRouterNodeIcon = () => (
+  <NodeIconWrapper
+    color="linear-gradient(135deg, #7e22ce, #9640e1)"
+    label="OpenRouter"
+  >
+    <Sparkles {...iconStyle} />
   </NodeIconWrapper>
 );

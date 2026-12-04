@@ -1,7 +1,4 @@
 import { gql } from "@apollo/client";
-import { cookies } from "next/headers";
-import { createServerApolloClient } from "../serverClient";
-import { ExamResponse, ExamsResponse, MyExamsResponse } from "@/lib/types/exam";
 
 export const GET_EXAMS = gql`
   # query GetExams($limit: Int = 20, $offset: Int = 0) {
@@ -95,113 +92,11 @@ export const UPDATE_EXAM_PROPERTIES_MUTATION = gql`
   }
 `;
 
-export async function getExams() {
-  try {
-    const cookieStore = await cookies();
-    const token = cookieStore.get("session")?.value;
-
-    // Create Apollo client with token (if available)
-    const serverClient = createServerApolloClient(token);
-
-    const { data } = await serverClient.query<ExamsResponse>({
-      query: GET_EXAMS,
-      context: {
-        fetchOptions: {
-          // next: { revalidate: 300 },
-          next: { revalidate: 0 },
-        },
-      },
-    });
-
-    const exams = data?.exams || [];
-
-    return { exams };
-  } catch (error) {
-    const errorObj = error as Record<string, unknown>;
-    if (errorObj.code === "auth/argument-error") {
-      return { exams: [], error: { message: "Invalid session", status: 401 } };
+export const DELETE_EXAM_MUTATION = gql`
+  mutation DeleteExam($id: ID!) {
+    deleteExam(id: $id) {
+      _id
+      title
     }
-
-    return {
-      exams: [],
-      error: {
-        message: (error as Error).message || "Internal server error",
-        status: 500,
-      },
-    };
   }
-}
-
-export async function getMyExams() {
-  try {
-    const cookieStore = await cookies();
-    const token = cookieStore.get("session")?.value;
-
-    // Create Apollo client with token (if available)
-    const serverClient = createServerApolloClient(token);
-
-    const { data } = await serverClient.query<MyExamsResponse>({
-      query: MY_EXAMS,
-      context: {
-        fetchOptions: {
-          next: { revalidate: 0 },
-        },
-      },
-    });
-
-    const exams = data?.myExams || [];
-
-    return { exams };
-  } catch (error) {
-    const errorObj = error as Record<string, unknown>;
-    if (errorObj.code === "auth/argument-error") {
-      return { exams: [], error: { message: "Invalid session", status: 401 } };
-    }
-
-    return {
-      exams: [],
-      error: {
-        message: (error as Error).message || "Internal server error",
-        status: 500,
-      },
-    };
-  }
-}
-
-export async function getExam(id: string) {
-  try {
-    const cookieStore = await cookies();
-    const token = cookieStore.get("session")?.value;
-
-    // Create Apollo client with token (if available)
-    const serverClient = createServerApolloClient(token);
-
-    const { data } = await serverClient.query<ExamResponse>({
-      query: GET_EXAM,
-      context: {
-        fetchOptions: {
-          // next: { revalidate: 300 },
-          next: { revalidate: 0 },
-        },
-      },
-      variables: { id },
-    });
-
-    const exam = data?.exam || null;
-
-    return { exam };
-  } catch (error) {
-    const errorObj = error as Record<string, unknown>;
-    if (errorObj.code === "auth/argument-error") {
-      return { exam: null, error: { message: "Invalid session", status: 401 } };
-    }
-
-    return {
-      exam: null,
-      error: {
-        message: (error as Error).message || "Internal server error",
-        status: 500,
-      },
-    };
-  }
-}
+`;

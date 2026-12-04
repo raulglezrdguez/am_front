@@ -13,7 +13,12 @@ const Properties = () => {
   return (
     <div className="min-w-24 mx-4 my-2 flex flex-col gap-4 overflow-y-auto pb-4">
       {nodeSelected && <NodeProperties node={nodeSelected} />}
-      {edgeSelected && <EdgeProperties edge={edgeSelected} />}
+      {edgeSelected && (
+        <EdgeProperties
+          key={edgeSelected?.id ?? "empty-edge"}
+          edge={edgeSelected}
+        />
+      )}
     </div>
   );
 };

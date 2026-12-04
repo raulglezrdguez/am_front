@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Save } from "lucide-react";
 import { toast } from "sonner";
 import { MyEdge } from "@/types/flow";
@@ -11,15 +11,21 @@ import useDictionary from "@/lib/hooks/useDictionary";
 type Props = { edge: MyEdge | null };
 
 const EdgeProperties = ({ edge }: Props) => {
+  const edges = useFlowStore((state) => state.edges);
   const updateEdgeData = useFlowStore((state) => state.updateEdgeData);
   const setEdgeSelected = useFlowStore((state) => state.setEdgeSelected);
   const { dict } = useDictionary();
 
+  const currentEdge = useMemo(() => {
+    if (!edge) return null;
+    return edges.find((e) => e.id === edge.id) ?? edge;
+  }, [edge, edges]);
+
   const [condition, setCondition] = useState<string>(
-    edge?.data?.condition ?? "",
+    currentEdge?.data?.condition ?? "",
   );
 
-  if (!edge) return null;
+  if (!currentEdge) return null;
 
   const handleSave = () => {
     const { result } = isValidJavaScriptExpression(condition);
@@ -28,10 +34,10 @@ const EdgeProperties = ({ edge }: Props) => {
       return;
     }
 
-    updateEdgeData(edge.id, { condition });
+    updateEdgeData(currentEdge.id, { condition });
     setEdgeSelected({
-      ...edge,
-      data: { ...edge.data, condition },
+      ...currentEdge,
+      data: { ...currentEdge.data, condition },
     });
     toast.success("Edge updated!");
   };

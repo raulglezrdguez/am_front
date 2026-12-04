@@ -9,6 +9,11 @@ import {
 } from "@/lib/flow/flowEngine";
 import type { QuestionNodeData } from "@/types/flow";
 
+export type QuestionAnswerPayload = {
+  key: string | number;
+  value: string | number;
+};
+
 type Props = {
   onClose: () => void;
 };
@@ -58,25 +63,32 @@ export default function TestExecutionPanel({ onClose }: Props) {
     if (!activeNode) return;
 
     if (activeNode.type === "question" && questionData) {
-      let parsedAnswer: unknown = inputValue;
+      let answerPayload: QuestionAnswerPayload;
 
       if (questionData.questionType === "number") {
-        parsedAnswer = Number(inputValue);
+        answerPayload = {
+          key: 0,
+          value: inputValue === "" ? 0 : Number(inputValue),
+        };
       } else if (questionData.questionType === "select") {
-        parsedAnswer = effectiveSelectedOption || inputValue;
+        const chosenOpt =
+          questionData.options?.find(
+            (o) => o.value === effectiveSelectedOption,
+          ) ?? questionData.options?.[0];
+        answerPayload = {
+          key: chosenOpt?.id ?? "",
+          value: chosenOpt?.value ?? effectiveSelectedOption,
+        };
+      } else {
+        answerPayload = {
+          key: 0,
+          value: inputValue,
+        };
       }
 
       setInputValue("");
       setSelectedOption("");
-      await submitNodeAnswerAndContinue(activeNode.id, parsedAnswer, {
-        mode: "test",
-      });
-      syncSelectedNode();
-    } else if (activeNode.type === "gemini_info") {
-      const val = inputValue || "acknowledged";
-      setInputValue("");
-      setSelectedOption("");
-      await submitNodeAnswerAndContinue(activeNode.id, val, {
+      await submitNodeAnswerAndContinue(activeNode.id, answerPayload, {
         mode: "test",
       });
       syncSelectedNode();
@@ -175,9 +187,7 @@ export default function TestExecutionPanel({ onClose }: Props) {
             </>
           ) : (
             <div className="space-y-2">
-              <p className="text-xs text-gray-300">
-                Contexto / clave opcional para nodos Gemini:
-              </p>
+              <p className="text-xs text-gray-300">Contexto:</p>
               <input
                 type="text"
                 value={inputValue}

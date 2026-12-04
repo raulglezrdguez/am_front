@@ -101,6 +101,7 @@ export default function NewExamPage() {
       }
 
       router.push(`/${lang}/exams/${_id}`);
+      router.refresh();
     } catch (err) {
       setError((err as Error).message || "Error creating exam");
     } finally {

@@ -53,6 +53,13 @@ for (const key of blacklist) {
 
 const safeMath = create(allowedScope);
 
+function unwrapAnswerForMath(val: unknown): unknown {
+  if (val && typeof val === "object" && "value" in val && "key" in val) {
+    return (val as { value: unknown }).value;
+  }
+  return val;
+}
+
 export function evaluateCondition(
   condition: string | null | undefined,
   answers: Record<string, unknown>,
@@ -60,7 +67,16 @@ export function evaluateCondition(
   if (!condition || condition.trim() === "") return true;
 
   try {
-    const scope = { answers };
+    // Si la condición usa ".value" o ".key", mantenemos el objeto { key, value };
+    // si no usa punto para esa variable, usamos su .value desenvuelto.
+    const normalizedEntries = Object.entries(answers).map(([k, v]) => {
+      const usesProperty = new RegExp(`\\b${k}\\s*\\.`).test(condition);
+      return [k, usesProperty ? v : unwrapAnswerForMath(v)];
+    });
+
+    const normalizedAnswers = Object.fromEntries(normalizedEntries);
+    const scope = { ...normalizedAnswers, answers: normalizedAnswers };
+
     let result = safeMath.evaluate(condition, scope);
 
     if (typeof result === "boolean") {

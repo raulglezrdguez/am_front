@@ -4,8 +4,7 @@ export type MyNodeType =
   | "input"
   | "question"
   | "http_request"
-  | "gemini_info"
-  | "gemini"
+  | "open_router"
   | "output";
 
 export type NodeStatus = "idle" | "running" | "executed" | "error";
@@ -37,6 +36,14 @@ export interface QuestionNodeData extends MyNodeDataRoot {
   status?: NodeStatus;
 }
 
+export interface OpenRouterNodeData extends MyNodeDataRoot {
+  prompt: string;
+  model?: string;
+  temperature?: number;
+  status?: NodeStatus;
+  response?: unknown;
+}
+
 export const HTTP_METHODS = ["GET", "POST", "PUT", "DELETE"] as const;
 export const RESPONSE_TYPES = ["json", "text"] as const;
 export type HttpMethod = (typeof HTTP_METHODS)[number];
@@ -46,19 +53,6 @@ export interface HttpNodeData extends MyNodeDataRoot {
   endpoint: string;
   method: HttpMethod;
   responseType: ResponseType;
-  status?: NodeStatus;
-  response?: unknown;
-}
-
-export interface GeminiInfoNodeData extends MyNodeDataRoot {
-  apiKey?: string;
-  status?: NodeStatus;
-}
-
-export interface GeminiNodeData extends MyNodeDataRoot {
-  prompt: string;
-  model: GeminiModel;
-  temperature?: number;
   status?: NodeStatus;
   response?: unknown;
 }
@@ -82,8 +76,7 @@ export type MyNode =
   | Node<InputNodeData, "input">
   | Node<QuestionNodeData, "question">
   | Node<HttpNodeData, "http_request">
-  | Node<GeminiInfoNodeData, "gemini_info">
-  | Node<GeminiNodeData, "gemini">
+  | Node<OpenRouterNodeData, "open_router">
   | Node<OutputNodeData, "output">;
 
 export interface MyEdge extends Edge {

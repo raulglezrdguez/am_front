@@ -7,7 +7,8 @@
     "patient": "Patients",
     "stat": "Statistics",
     "auth": "Authentication",
-    "closeSession": "Sign out"
+    "closeSession": "Sign out",
+    "profile": "Profile"
   },
   "login": {
     "title": "Sign in",
@@ -55,9 +56,7 @@
     "editExam": {
       "title": "Edit examen",
       "diagram": {
-        "title": "Diagram",
-        "error": "Error loading diagram",
-        "loading": "Loading diagram..."
+        "title": "Diagram"
       },
       "expression": {
         "title": "Expressions",
@@ -105,5 +104,11 @@
     }
   },
   "loading": "Loading...",
-  "save": "Save"
+  "save": "Save",
+  "saving": "Saving...",
+  "cancel": "Cancel",
+  "delete": "Delete",
+  "confirmDelete": "Confirm deletion",
+  "yes": "Yes",
+  "no": "No"
 }

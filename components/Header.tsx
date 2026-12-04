@@ -151,6 +151,16 @@ function Header({}) {
                     </div>
                   </div>
 
+                  <div className="py-1 border-b border-white/5">
+                    <Link
+                      href={`/${lang}/profile`}
+                      onClick={() => setMenuOpen(false)}
+                      className="block w-full text-left px-4 py-2 text-sm text-gray-200 hover:bg-white/10 transition-colors"
+                    >
+                      {dict?.header.profile || "Perfil"}
+                    </Link>
+                  </div>
+
                   <button
                     onClick={handleLogout}
                     className="w-full text-left px-4 py-2 hover:bg-red-800/60 hover:cursor-pointer text-sm bg-red-800/80"

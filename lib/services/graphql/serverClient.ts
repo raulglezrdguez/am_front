@@ -69,5 +69,6 @@ export function createServerApolloClient(token?: string) {
     ssrMode: true,
     link: createAuthLink(token).concat(httpLink),
     cache: defaultCache,
+    defaultOptions: { query: { fetchPolicy: "no-cache" } },
   });
 }

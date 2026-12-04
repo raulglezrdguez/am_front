@@ -1,7 +1,10 @@
 import { NextResponse } from "next/server";
-import { cookies } from "next/headers";
 import { createServerApolloClient } from "@/lib/services/graphql/serverClient";
-import { UPDATE_EXAM_PROPERTIES_MUTATION } from "@/lib/services/graphql/queries/examQueries";
+import {
+  DELETE_EXAM_MUTATION,
+  UPDATE_EXAM_PROPERTIES_MUTATION,
+} from "@/lib/services/graphql/queries/examQueries";
+import { getAuthToken } from "../../utils";
 
 export async function PUT(
   req: Request,
@@ -9,8 +12,7 @@ export async function PUT(
 ) {
   try {
     const { id } = await params;
-    const cookieStore = await cookies();
-    const sessionCookie = cookieStore.get("session")?.value;
+    const sessionCookie = await getAuthToken();
 
     if (!sessionCookie) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -55,6 +57,54 @@ export async function PUT(
     return NextResponse.json(
       { error: (err as Error)?.message ?? String(err) },
       { status: 500 },
+    );
+  }
+}
+
+export async function DELETE(
+  _req: Request,
+  { params }: { params: Promise<{ id: string }> },
+) {
+  try {
+    const { id } = await params;
+    const sessionCookie = await getAuthToken();
+
+    if (!sessionCookie) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    if (!id) {
+      return NextResponse.json({ error: "Missing exam id" }, { status: 400 });
+    }
+
+    const apolloClient = createServerApolloClient(sessionCookie);
+
+    const result = await apolloClient.mutate({
+      mutation: DELETE_EXAM_MUTATION,
+      variables: { id },
+    });
+
+    const deleted =
+      (
+        result?.data as {
+          deleteExam: { _id: string; title: string } | null;
+        }
+      )?.deleteExam ?? null;
+
+    return NextResponse.json({ data: deleted });
+  } catch (err: unknown) {
+    const message = (err as Error)?.message ?? String(err);
+    const isConflict =
+      message.toLowerCase().includes("conflict") ||
+      message.toLowerCase().includes("stat");
+
+    return NextResponse.json(
+      {
+        error: isConflict
+          ? "No se puede eliminar el examen porque tiene estadísticas asociadas."
+          : message,
+      },
+      { status: isConflict ? 409 : 500 },
     );
   }
 }

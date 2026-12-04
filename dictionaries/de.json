@@ -7,7 +7,8 @@
     "patient": "Patienten",
     "stat": "Statistiken",
     "auth": "Authentifizierung",
-    "closeSession": "Abmelden"
+    "closeSession": "Abmelden",
+    "profile": "Profil"
   },
   "login": {
     "title": "Anmelden",
@@ -55,9 +56,7 @@
     "editExam": {
       "title": "Prüfung bearbeiten",
       "diagram": {
-        "title": "Diagramm",
-        "error": "Fehler beim Laden des Diagramms",
-        "loading": "Diagramm wird geladen..."
+        "title": "Diagramm"
       },
       "expression": {
         "title": "Ausdrücke",
@@ -105,5 +104,11 @@
     }
   },
   "loading": "Wird geladen...",
-  "save": "Speichern"
+  "save": "Speichern",
+  "saving": "Speichern...",
+  "cancel": "Abbrechen",
+  "delete": "Löschen",
+  "confirmDelete": "Löschung bestätigen",
+  "yes": "Ja",
+  "no": "Nein"
 }

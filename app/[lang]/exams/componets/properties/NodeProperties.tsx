@@ -2,9 +2,8 @@ import { MyNode } from "@/types/flow";
 import InputNodeProperties from "./InputNodeProperties";
 import QuestionNodeProperties from "./QuestionNodeProperties";
 import HttpNodeProperties from "./HttpNodeProperties";
-import GeminiNodeProperties from "./GeminiNodeProperties";
-import GeminiInfoNodeProperties from "./GeminiInfoNodeProperties";
 import OutputNodeProperties from "./OutputNodeProperties";
+import OpenRouterNodeProperties from "./OpenRouterNodeProperties";
 
 type Props = { node: MyNode | null };
 
@@ -19,12 +18,10 @@ const NodeProperties = ({ node }: Props) => {
     );
   if (node.type === "http_request")
     return <HttpNodeProperties key={node.id} id={node.id} data={node.data} />;
-  if (node.type === "gemini_info")
+  if (node.type === "open_router")
     return (
-      <GeminiInfoNodeProperties key={node.id} id={node.id} data={node.data} />
+      <OpenRouterNodeProperties key={node.id} id={node.id} data={node.data} />
     );
-  if (node.type === "gemini")
-    return <GeminiNodeProperties key={node.id} id={node.id} data={node.data} />;
   if (node.type === "output")
     return <OutputNodeProperties key={node.id} id={node.id} data={node.data} />;
 

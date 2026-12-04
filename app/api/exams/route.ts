@@ -1,12 +1,10 @@
-import { cookies } from "next/headers";
 import { NextRequest, NextResponse } from "next/server";
 
 import { createServerApolloClient } from "@/lib/services/graphql/serverClient";
 import { CreateExamInput } from "@/lib/types/exam";
-import {
-  CREATE_EXAM_MUTATION,
-  getExams,
-} from "@/lib/services/graphql/queries/examQueries";
+import { CREATE_EXAM_MUTATION } from "@/lib/services/graphql/queries/examQueries";
+import { getAuthToken } from "../utils";
+import { getExams } from "@/lib/services/graphql/queries/examQueries.server";
 
 export async function GET() {
   try {
@@ -33,8 +31,7 @@ export async function GET() {
 export async function POST(request: NextRequest) {
   try {
     // Verify session cookie
-    const cookieStore = await cookies();
-    const sessionCookie = cookieStore.get("session")?.value;
+    const sessionCookie = await getAuthToken();
 
     if (!sessionCookie) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });

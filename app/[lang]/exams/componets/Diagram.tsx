@@ -26,18 +26,16 @@ import { InputNode } from "./InputNode";
 import { OutputNode } from "./OutputNode";
 import { QuestionNode } from "./QuestionNode";
 import { HttpNode } from "./HttpNode";
-import { GeminiInfoNode } from "./GeminiInfoNode";
-import { GeminiNode } from "./GeminiNode";
 import NodePalette from "./icons/NodePalette";
 import Properties from "./properties/Properties";
 import TestExecutionPanel from "./TestExecutionPanel";
+import { OpenRouterNode } from "./OpenRouterNode";
 
 const nodeTypes = {
   input: InputNode,
   question: QuestionNode,
   http_request: HttpNode,
-  gemini_info: GeminiInfoNode,
-  gemini: GeminiNode,
+  open_router: OpenRouterNode,
   output: OutputNode,
 };
 
@@ -338,7 +336,7 @@ export default function Diagram({
             ) : (
               <FaSave />
             )}
-            <span>{dict?.save ?? "Save diagram"}</span>
+            <span>{dict?.save ?? "Save"}</span>
           </button>
         </div>
       </div>
@@ -346,26 +344,24 @@ export default function Diagram({
       {loadingDiagram ? (
         <div className="flex-1 flex items-center justify-center gap-2 text-gray-400 py-6">
           <FaSpinner className="animate-spin" />
-          <span>
-            {dict?.exams.editExam.diagram.loading || "Loading diagram..."}
-          </span>
+          <span>{dict?.loading || "Loading..."}</span>
         </div>
       ) : (
         <div className="flex-1 min-h-0">
           <ReactFlowProvider>
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 h-full min-h-[560px]">
               <aside className="lg:col-span-3 bg-gray-900/60 border border-gray-700 rounded-lg p-3 overflow-y-auto">
-                {isRunningPanelOpen ? (
-                  <TestExecutionPanel onClose={handleCloseExecutionPanel} />
-                ) : (
-                  <NodePalette />
-                )}
+                <Properties />
               </aside>
 
               <FlowCanvas />
 
               <aside className="lg:col-span-3 bg-gray-900/60 border border-gray-700 rounded-lg p-3 overflow-y-auto">
-                <Properties />
+                {isRunningPanelOpen ? (
+                  <TestExecutionPanel onClose={handleCloseExecutionPanel} />
+                ) : (
+                  <NodePalette />
+                )}
               </aside>
             </div>
           </ReactFlowProvider>

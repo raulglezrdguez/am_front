@@ -7,7 +7,8 @@
     "patient": "Pacientes",
     "stat": "Estadisticas",
     "auth": "Autenticación",
-    "closeSession": "Cerrar sesión"
+    "closeSession": "Cerrar sesión",
+    "profile": "Perfil"
   },
   "login": {
     "title": "Iniciar sesión",
@@ -55,9 +56,7 @@
     "editExam": {
       "title": "Editar examen",
       "diagram": {
-        "title": "Diagrama",
-        "error": "Error al cargar el diagrama",
-        "loading": "Cargando diagrama..."
+        "title": "Diagrama"
       },
       "expression": {
         "title": "Expresiones",
@@ -105,5 +104,11 @@
     }
   },
   "loading": "Cargando...",
-  "save": "Guardar"
+  "save": "Guardar",
+  "saving": "Guardando...",
+  "cancel": "Cancelar",
+  "delete": "Eliminar",
+  "confirmDelete": "Confirmar eliminación",
+  "yes": "Sí",
+  "no": "No"
 }

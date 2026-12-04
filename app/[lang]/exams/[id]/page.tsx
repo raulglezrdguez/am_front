@@ -1,9 +1,9 @@
 import Link from "next/link";
-import { getExam } from "../../../../lib/services/graphql/queries/examQueries";
 import ExamEditor from "../componets/ExamEditor";
 import ErrorMessage from "@/components/ErrorMessage";
 import { getDictionary } from "../../dictionaries";
 import { Lang } from "@/types/languages";
+import { getExam } from "@/lib/services/graphql/queries/examQueries.server";
 
 interface Props {
   params: Promise<{ lang: Lang; id: string }>;

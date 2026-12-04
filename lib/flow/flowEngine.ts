@@ -3,10 +3,10 @@ import { create, all } from "mathjs";
 import { useFlowStore } from "@/lib/stores/flowStore";
 import type {
   FlowExecutionMode,
-  GeminiNodeData,
   HttpNodeData,
   MyEdge,
   MyNode,
+  OpenRouterNodeData,
 } from "@/types/flow";
 
 const allowedScope = { ...all };
@@ -18,26 +18,35 @@ for (const key of blacklist) {
 
 const safeOutputMath = create(allowedScope);
 
+function getNestedValue(obj: Record<string, unknown>, path: string): unknown {
+  const parts = path
+    .split(".")
+    .map((p) => p.trim())
+    .filter(Boolean);
+  let cur: unknown = obj;
+  for (const part of parts) {
+    if (cur && typeof cur === "object" && part in cur) {
+      cur = (cur as Record<string, unknown>)[part];
+    } else {
+      return undefined;
+    }
+  }
+  // Si el usuario escribió {{pregunta1}} y es { key, value }, devolvemos value por defecto
+  if (cur && typeof cur === "object" && "value" in cur && "key" in cur) {
+    return (cur as { value: unknown }).value;
+  }
+  return cur;
+}
+
 function interpolateVariables(
   template: string,
   answers: Record<string, unknown>,
 ): string {
   return template.replace(/\{\{\s*([^}]+)\s*\}\}/g, (_match, expr: string) => {
-    const cleanKey = expr.trim();
-    if (cleanKey in answers) {
-      const val = answers[cleanKey];
-      return typeof val === "object" ? JSON.stringify(val) : String(val ?? "");
-    }
-    const parts = cleanKey.split(".");
-    let cur: unknown = answers;
-    for (const part of parts) {
-      if (cur && typeof cur === "object" && part in cur) {
-        cur = (cur as Record<string, unknown>)[part];
-      } else {
-        return "";
-      }
-    }
-    return typeof cur === "object" ? JSON.stringify(cur) : String(cur ?? "");
+    const cleanPath = expr.trim();
+    const val = getNestedValue(answers, cleanPath);
+    if (val === undefined || val === null) return "";
+    return typeof val === "object" ? JSON.stringify(val) : String(val);
   });
 }
 
@@ -45,21 +54,36 @@ function resolveOutputResult(
   rawTemplate: string,
   answers: Record<string, unknown>,
 ): unknown {
-  const interpolated = interpolateVariables(rawTemplate, answers).trim();
-  if (!interpolated) return "Flujo completado";
+  const trimmed = rawTemplate.trim();
+  if (!trimmed) return "Flujo completado";
 
-  // Si la plantilla era exactamente una variable (ej. "{{pregunta1}}"), devolvemos su valor tipado
-  const singleVarMatch = rawTemplate.trim().match(/^\{\{\s*([^}]+)\s*\}\}$/);
-  if (singleVarMatch) {
-    const key = singleVarMatch[1].trim();
-    if (key in answers) {
-      return answers[key];
-    }
+  // Si es una sola referencia {{pregunta1.value}} o {{pregunta1.key}}, devolver valor tipado
+  const singleMatch = trimmed.match(/^\{\{\s*([^}]+)\s*\}\}$/);
+  if (singleMatch) {
+    const val = getNestedValue(answers, singleMatch[1].trim());
+    if (val !== undefined) return val;
   }
 
-  // Intentar evaluar si es una expresión matemática o lógica válida (ej. "{{pregunta1}} + 10" o "{{pregunta1}} > 0 ? 'Sí' : 'No'")
+  // Reemplazar {{ruta}} por su valor literal en expresiones (números sin comillas, strings con comillas)
+  const exprCandidate = trimmed.replace(
+    /\{\{\s*([^}]+)\s*\}\}/g,
+    (_match, expr: string) => {
+      const val = getNestedValue(answers, expr.trim());
+      if (typeof val === "number" || typeof val === "boolean") {
+        return String(val);
+      }
+      if (typeof val === "string") {
+        return JSON.stringify(val);
+      }
+      return "null";
+    },
+  );
+
   try {
-    const evaluated = safeOutputMath.evaluate(interpolated, { answers });
+    const evaluated = safeOutputMath.evaluate(exprCandidate, {
+      ...answers,
+      answers,
+    });
     if (
       typeof evaluated === "number" ||
       typeof evaluated === "boolean" ||
@@ -68,10 +92,10 @@ function resolveOutputResult(
       return evaluated;
     }
   } catch {
-    // Si es texto descriptivo con variables interpoladas (ej. "Valor: 1"), devolver el texto interpolado
+    // Si no es una expresión evaluable, continuar con interpolación de texto
   }
 
-  return interpolated;
+  return interpolateVariables(trimmed, answers);
 }
 
 export interface FlowEngineOptions {
@@ -111,78 +135,9 @@ async function executeHttpNode(
   return data.responseType === "text" ? response.text() : response.json();
 }
 
-function interpolatePrompt(
-  prompt: string,
-  answers: Record<string, unknown>,
-): string {
-  return prompt.replace(/\{\{\s*([^}]+)\s*\}\}/g, (_match, expr: string) => {
-    const cleanKey = expr.trim();
-    if (cleanKey in answers) {
-      const val = answers[cleanKey];
-      return typeof val === "object" ? JSON.stringify(val) : String(val ?? "");
-    }
-    const parts = cleanKey.split(".");
-    let cur: unknown = answers;
-    for (const part of parts) {
-      if (cur && typeof cur === "object" && part in cur) {
-        cur = (cur as Record<string, unknown>)[part];
-      } else {
-        return "";
-      }
-    }
-    return typeof cur === "object" ? JSON.stringify(cur) : String(cur ?? "");
-  });
-}
-
-async function executeGeminiNode(
-  node: Extract<MyNode, { type: "gemini" }>,
-  answers: Record<string, unknown>,
-  apiKey?: string | null,
-) {
-  const data = node.data as GeminiNodeData;
-  if (!apiKey) {
-    throw new Error(
-      "No se ha configurado una API key de Gemini para ejecutar el nodo.",
-    );
-  }
-
-  const filledPrompt = interpolatePrompt(data.prompt || "", answers);
-  const model = data.model || "gemini-2.5-flash";
-
-  const response = await fetch(
-    `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
-    {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "x-goog-api-key": apiKey,
-      },
-      body: JSON.stringify({
-        contents: [{ parts: [{ text: filledPrompt }] }],
-        generationConfig: {
-          temperature: data.temperature ?? 1.0,
-        },
-      }),
-    },
-  );
-
-  if (!response.ok) {
-    const errorBody = await response.json().catch(() => ({}));
-    throw new Error(
-      `Error Gemini API: ${errorBody?.error?.message || response.statusText}`,
-    );
-  }
-
-  const json = await response.json();
-  return (
-    json.candidates?.[0]?.content?.parts?.[0]?.text ||
-    "Sin respuesta del modelo"
-  );
-}
-
 /**
  * Avanza la ejecución desde `fromNodeId` hasta encontrar el siguiente nodo
- * que requiera interacción (`question` o `gemini_info`), o hasta completar/fallar.
+ * que requiera interacción (`question` o `open_router`), o hasta completar/fallar.
  */
 export async function advanceFlowFrom(
   fromNodeId: string | null,
@@ -243,7 +198,7 @@ export async function advanceFlowFrom(
       continue;
     }
 
-    if (cursorNode.type === "question" || cursorNode.type === "gemini_info") {
+    if (cursorNode.type === "question") {
       useFlowStore.getState().setExecutionStatus("waiting_input");
       return;
     }
@@ -261,22 +216,36 @@ export async function advanceFlowFrom(
         useFlowStore.getState().setExecutionStatus("error");
         return;
       }
-    } else if (cursorNode.type === "gemini") {
+    } else if (cursorNode.type === "open_router") {
+      const orData = cursorNode.data as OpenRouterNodeData;
       try {
-        const output = await executeGeminiNode(
-          cursorNode,
+        const filledPrompt = interpolateVariables(
+          orData.prompt || "",
           useFlowStore.getState().answers,
-          options.geminiApiKey,
         );
-        useFlowStore.getState().setAnswer(cursorNode.id, output);
+        const res = await fetch("/api/openrouter/execute", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            prompt: filledPrompt,
+            model: orData.model,
+            temperature: orData.temperature,
+          }),
+        });
+        const json = await res.json();
+        if (!res.ok) {
+          throw new Error(json.error || "Error ejecutando nodo OpenRouter");
+        }
+        useFlowStore
+          .getState()
+          .setAnswer(cursorNode.id, json.data?.output ?? "");
         useFlowStore.getState().setNodeStatus(cursorNode.id, "executed");
       } catch (err) {
-        const msg = (err as Error).message || "Error en nodo Gemini";
-        useFlowStore.getState().setAnswer(cursorNode.id, { error: msg });
+        const msg = (err as Error).message || "Error en nodo OpenRouter";
+        // Marca el nodo en error, asigna "" y continúa el recorrido del flujo
+        useFlowStore.getState().setAnswer(cursorNode.id, "");
         useFlowStore.getState().setNodeStatus(cursorNode.id, "error");
         useFlowStore.getState().setExecutionError(msg);
-        useFlowStore.getState().setExecutionStatus("error");
-        return;
       }
     } else if (cursorNode.type === "output") {
       const rawResult =

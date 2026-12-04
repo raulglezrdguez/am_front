@@ -12,6 +12,7 @@ export type Dictionary = {
     stat: string;
     auth: string;
     closeSession: string;
+    profile: string;
   };
   login: {
     title: string;
@@ -60,8 +61,6 @@ export type Dictionary = {
       title: string;
       diagram: {
         title: string;
-        error: string;
-        loading: string;
       };
       expression: {
         title: string;
@@ -110,4 +109,10 @@ export type Dictionary = {
   };
   loading: string;
   save: string;
+  saving: string;
+  cancel: string;
+  delete: string;
+  confirmDelete: string;
+  yes: string;
+  no: string;
 };
