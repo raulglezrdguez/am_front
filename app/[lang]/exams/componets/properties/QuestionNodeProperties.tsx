@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Check, Save, XCircle } from "lucide-react";
 import {
   QUESTION_TYPES,
@@ -32,6 +32,9 @@ const QuestionNodeProperties = ({ data, id }: Props) => {
 
   if (!data) return null;
 
+  const t = dict?.exams.editExam.properties;
+  const c = t?.common;
+
   const handleSave = () => {
     const trimmedId = nodeId.trim() || id;
     const updatedData: QuestionNodeData = {
@@ -40,7 +43,6 @@ const QuestionNodeProperties = ({ data, id }: Props) => {
       questionType,
       options: questionType === "select" ? options : undefined,
     };
-
     updateNodeData(id, trimmedId, {
       question: updatedData.question,
       questionType: updatedData.questionType,
@@ -80,16 +82,18 @@ const QuestionNodeProperties = ({ data, id }: Props) => {
   return (
     <div className="flex flex-col gap-3 border border-gray-700 bg-gray-800/60 rounded-2xl p-4 text-gray-200">
       <h2 className="text-base font-semibold text-gray-100 border-b border-gray-700 pb-2">
-        Question Node
+        {t?.question.title ?? "Question Node"}
       </h2>
 
       <label htmlFor="question-node-id" className="block">
-        <span className="block text-gray-400 text-sm mb-1">Node Id:</span>
+        <span className="block text-gray-400 text-sm mb-1">
+          {c?.nodeIdLabel ?? "Node Id:"}
+        </span>
         <input
           id="question-node-id"
           name="nodeId"
           type="text"
-          placeholder="nodeId..."
+          placeholder={c?.nodeIdPlaceholder ?? "nodeId..."}
           required
           value={nodeId}
           onChange={(e) => setNodeId(e.target.value)}
@@ -98,12 +102,14 @@ const QuestionNodeProperties = ({ data, id }: Props) => {
       </label>
 
       <label htmlFor="question-node-text" className="block">
-        <span className="block text-gray-400 text-sm mb-1">Question:</span>
+        <span className="block text-gray-400 text-sm mb-1">
+          {t?.question.questionLabel ?? "Question:"}
+        </span>
         <input
           id="question-node-text"
           name="question"
           type="text"
-          placeholder="question..."
+          placeholder={t?.question.questionPlaceholder ?? "question..."}
           required
           value={question}
           onChange={(e) => setQuestion(e.target.value)}
@@ -112,7 +118,9 @@ const QuestionNodeProperties = ({ data, id }: Props) => {
       </label>
 
       <label htmlFor="question-node-type" className="block">
-        <span className="block text-gray-400 text-sm mb-1">Question type:</span>
+        <span className="block text-gray-400 text-sm mb-1">
+          {t?.question.questionTypeLabel ?? "Question type:"}
+        </span>
         <select
           id="question-node-type"
           name="questionType"
@@ -130,19 +138,21 @@ const QuestionNodeProperties = ({ data, id }: Props) => {
 
       {questionType === "select" && (
         <div className="space-y-2 pt-1">
-          <h3 className="text-sm font-medium text-gray-300">Options</h3>
+          <h3 className="text-sm font-medium text-gray-300">
+            {t?.question.optionsTitle ?? "Options"}
+          </h3>
           {options.map((opt, idx) => (
             <div key={`${opt.id}-${idx}`} className="flex items-center gap-2">
               <input
                 type="text"
-                placeholder="id..."
+                placeholder={t?.question.optionIdPlaceholder ?? "id..."}
                 value={opt.id}
                 onChange={(e) => setOption(opt.id, e.target.value, opt.value)}
                 className={`${inputClass} max-w-16`}
               />
               <input
                 type="text"
-                placeholder="value..."
+                placeholder={t?.question.optionValuePlaceholder ?? "value..."}
                 value={opt.value}
                 onChange={(e) => setOption(opt.id, opt.id, e.target.value)}
                 className={inputClass}
@@ -151,7 +161,7 @@ const QuestionNodeProperties = ({ data, id }: Props) => {
                 type="button"
                 onClick={() => removeOption(opt.id)}
                 className="p-2 text-red-400 hover:text-red-200 cursor-pointer"
-                aria-label="Remove option"
+                aria-label={c?.removeOptionAria ?? "Remove option"}
               >
                 <XCircle size={16} />
               </button>
@@ -161,14 +171,14 @@ const QuestionNodeProperties = ({ data, id }: Props) => {
           <div className="flex items-center gap-2">
             <input
               type="text"
-              placeholder="id..."
+              placeholder={t?.question.optionIdPlaceholder ?? "id..."}
               value={newId}
               onChange={(e) => setNewId(e.target.value)}
               className={`${inputClass} max-w-16`}
             />
             <input
               type="text"
-              placeholder="value..."
+              placeholder={t?.question.optionValuePlaceholder ?? "value..."}
               value={newValue}
               onChange={(e) => setNewValue(e.target.value)}
               className={inputClass}
@@ -177,7 +187,7 @@ const QuestionNodeProperties = ({ data, id }: Props) => {
               type="button"
               onClick={addOption}
               className="p-2 text-green-400 hover:text-green-200 cursor-pointer"
-              aria-label="Add option"
+              aria-label={c?.addOptionAria ?? "Add option"}
             >
               <Check size={16} />
             </button>
@@ -188,7 +198,7 @@ const QuestionNodeProperties = ({ data, id }: Props) => {
       <button
         type="button"
         onClick={handleSave}
-        aria-label="Save node properties"
+        aria-label={c?.saveAriaLabel ?? "Save node properties"}
         className="mt-2 self-center px-4 py-2 bg-green-600 hover:bg-green-500 text-white font-medium rounded-lg flex items-center gap-2 cursor-pointer transition-colors"
       >
         <Save size={16} />

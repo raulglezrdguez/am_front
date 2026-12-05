@@ -58,6 +58,57 @@
       "diagram": {
         "title": "Diagramma"
       },
+      "properties": {
+        "common": {
+          "nodeIdLabel": "Id del nodo:",
+          "nodeIdPlaceholder": "nodeId...",
+          "labelLabel": "Etichetta:",
+          "labelPlaceholder": "etichetta...",
+          "saveAriaLabel": "Salva le proprietà del nodo",
+          "removeOptionAria": "Rimuovi opzione",
+          "addOptionAria": "Aggiungi opzione"
+        },
+        "fallback": "Proprietà del nodo",
+        "input": { "title": "Nodo di input" },
+        "output": {
+          "title": "Nodo di output",
+          "resultLabel": "Risultato:",
+          "resultPlaceholder": "risultato..."
+        },
+        "http": {
+          "title": "Nodo HTTP",
+          "endpointLabel": "Endpoint:",
+          "endpointPlaceholder": "endpoint...",
+          "methodLabel": "Metodo:",
+          "responseTypeLabel": "Tipo di risposta:"
+        },
+        "openRouter": {
+          "title": "Nodo OpenRouter",
+          "promptLabel": "Prompt:",
+          "promptPlaceholder": "Usa {{node_id}} per interpolare le risposte...",
+          "modelLabel": "Modello (vuoto = usa il profilo predefinito):",
+          "modelDefaultOption": "Predefinito del profilo",
+          "modelCustomOption": "Personalizzato...",
+          "modelPlaceholder": "Es. google/gemini-2.5-flash",
+          "temperatureLabel": "Temperatura"
+        },
+        "question": {
+          "title": "Nodo domanda",
+          "questionLabel": "Domanda:",
+          "questionPlaceholder": "domanda...",
+          "questionTypeLabel": "Tipo di domanda:",
+          "optionsTitle": "Opzioni",
+          "optionIdPlaceholder": "id...",
+          "optionValuePlaceholder": "valore..."
+        },
+        "edge": {
+          "title": "Arco",
+          "conditionLabel": "Condizione:",
+          "conditionPlaceholder": "condizione...",
+          "invalidCondition": "Espressione della condizione non valida!",
+          "saveSuccess": "Arco aggiornato!"
+        }
+      },
       "expression": {
         "title": "Espressioni",
         "validId": "L'id è obbligatorio",
@@ -108,6 +159,7 @@
   "saving": "Salvataggio...",
   "cancel": "Annulla",
   "delete": "Elimina",
+  "deleting": "Eliminazione...",
   "confirmDelete": "Conferma eliminazione",
   "yes": "Sì",
   "no": "No"

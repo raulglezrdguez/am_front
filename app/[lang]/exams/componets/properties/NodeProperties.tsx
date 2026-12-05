@@ -4,10 +4,12 @@ import QuestionNodeProperties from "./QuestionNodeProperties";
 import HttpNodeProperties from "./HttpNodeProperties";
 import OutputNodeProperties from "./OutputNodeProperties";
 import OpenRouterNodeProperties from "./OpenRouterNodeProperties";
+import useDictionary from "@/lib/hooks/useDictionary";
 
 type Props = { node: MyNode | null };
 
 const NodeProperties = ({ node }: Props) => {
+  const { dict } = useDictionary();
   if (node === null) return null;
 
   if (node.type === "input")
@@ -25,7 +27,11 @@ const NodeProperties = ({ node }: Props) => {
   if (node.type === "output")
     return <OutputNodeProperties key={node.id} id={node.id} data={node.data} />;
 
-  return <div className="text-gray-200 text-sm">Node Properties</div>;
+  return (
+    <div className="text-gray-200 text-sm">
+      {dict?.exams.editExam.properties.fallback ?? "Node Properties"}
+    </div>
+  );
 };
 
 export default NodeProperties;

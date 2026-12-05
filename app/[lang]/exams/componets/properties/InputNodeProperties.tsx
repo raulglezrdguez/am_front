@@ -8,6 +8,9 @@ import useDictionary from "@/lib/hooks/useDictionary";
 
 type Props = { data: InputNodeData | null; id: string };
 
+const inputClass =
+  "text-sm text-white bg-gray-900/80 border border-gray-600 focus:outline-none focus:ring-2 focus:ring-green-500 rounded-lg p-2 w-full";
+
 const InputNodeProperties = ({ data, id }: Props) => {
   const updateNodeData = useFlowStore((state) => state.updateNodeData);
   const setNodeSelected = useFlowStore((state) => state.setNodeSelected);
@@ -18,10 +21,12 @@ const InputNodeProperties = ({ data, id }: Props) => {
 
   if (!data) return null;
 
+  const t = dict?.exams.editExam.properties;
+  const c = t?.common;
+
   const handleSave = () => {
     const trimmedId = nodeId.trim() || id;
     const updatedData = { ...data, label };
-
     updateNodeData(id, trimmedId, { label });
     setNodeSelected({
       id: trimmedId,
@@ -35,41 +40,45 @@ const InputNodeProperties = ({ data, id }: Props) => {
   return (
     <div className="flex flex-col gap-3 border border-gray-700 bg-gray-800/60 rounded-2xl p-4 text-gray-200">
       <h2 className="text-base font-semibold text-gray-100 border-b border-gray-700 pb-2">
-        Input Node
+        {t?.input.title ?? "Input Node"}
       </h2>
 
       <label htmlFor="input-node-id" className="block">
-        <span className="block text-gray-400 text-sm mb-1">Node Id:</span>
+        <span className="block text-gray-400 text-sm mb-1">
+          {c?.nodeIdLabel ?? "Node Id:"}
+        </span>
         <input
           id="input-node-id"
           name="nodeId"
           type="text"
-          placeholder="nodeId..."
+          placeholder={c?.nodeIdPlaceholder ?? "nodeId..."}
           required
           value={nodeId}
           onChange={(e) => setNodeId(e.target.value)}
-          className="text-sm text-white bg-gray-900/80 border border-gray-600 focus:outline-none focus:ring-2 focus:ring-green-500 rounded-lg p-2 w-full"
+          className={inputClass}
         />
       </label>
 
       <label htmlFor="input-node-label" className="block">
-        <span className="block text-gray-400 text-sm mb-1">Label:</span>
+        <span className="block text-gray-400 text-sm mb-1">
+          {c?.labelLabel ?? "Label:"}
+        </span>
         <input
           id="input-node-label"
           name="label"
           type="text"
-          placeholder="label..."
+          placeholder={c?.labelPlaceholder ?? "label..."}
           required
           value={label}
           onChange={(e) => setLabel(e.target.value)}
-          className="text-sm text-white bg-gray-900/80 border border-gray-600 focus:outline-none focus:ring-2 focus:ring-green-500 rounded-lg p-2 w-full"
+          className={inputClass}
         />
       </label>
 
       <button
         type="button"
         onClick={handleSave}
-        aria-label="Save node properties"
+        aria-label={c?.saveAriaLabel ?? "Save node properties"}
         className="mt-2 self-center px-4 py-2 bg-green-600 hover:bg-green-500 text-white font-medium rounded-lg flex items-center gap-2 cursor-pointer transition-colors"
       >
         <Save size={16} />

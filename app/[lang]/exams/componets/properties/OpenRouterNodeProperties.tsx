@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Save } from "lucide-react";
 import { GEMINI_MODELS, OpenRouterNodeData } from "@/types/flow";
 import { useFlowStore } from "@/lib/stores/flowStore";
@@ -31,6 +31,9 @@ const OpenRouterNodeProperties = ({ data, id }: Props) => {
 
   if (!data) return null;
 
+  const t = dict?.exams.editExam.properties;
+  const c = t?.common;
+
   const handleSave = () => {
     const trimmedId = nodeId.trim() || id;
     const updatedData: OpenRouterNodeData = {
@@ -40,7 +43,6 @@ const OpenRouterNodeProperties = ({ data, id }: Props) => {
       model: model.trim() || undefined,
       temperature,
     };
-
     updateNodeData(id, trimmedId, {
       label: updatedData.label,
       prompt: updatedData.prompt,
@@ -59,11 +61,13 @@ const OpenRouterNodeProperties = ({ data, id }: Props) => {
   return (
     <div className="flex flex-col gap-3 border border-gray-700 bg-gray-800/60 rounded-2xl p-4 text-gray-200">
       <h2 className="text-base font-semibold text-gray-100 border-b border-gray-700 pb-2">
-        OpenRouter Node
+        {t?.openRouter.title ?? "OpenRouter Node"}
       </h2>
 
       <label htmlFor="openrouter-node-id" className="block">
-        <span className="block text-gray-400 text-sm mb-1">Node Id:</span>
+        <span className="block text-gray-400 text-sm mb-1">
+          {c?.nodeIdLabel ?? "Node Id:"}
+        </span>
         <input
           id="openrouter-node-id"
           name="nodeId"
@@ -75,7 +79,9 @@ const OpenRouterNodeProperties = ({ data, id }: Props) => {
       </label>
 
       <label htmlFor="openrouter-node-label" className="block">
-        <span className="block text-gray-400 text-sm mb-1">Label:</span>
+        <span className="block text-gray-400 text-sm mb-1">
+          {c?.labelLabel ?? "Label:"}
+        </span>
         <input
           id="openrouter-node-label"
           name="label"
@@ -87,21 +93,26 @@ const OpenRouterNodeProperties = ({ data, id }: Props) => {
       </label>
 
       <label htmlFor="openrouter-node-prompt" className="block">
-        <span className="block text-gray-400 text-sm mb-1">Prompt:</span>
+        <span className="block text-gray-400 text-sm mb-1">
+          {t?.openRouter.promptLabel ?? "Prompt:"}
+        </span>
         <textarea
           id="openrouter-node-prompt"
           name="prompt"
           rows={5}
           value={prompt}
           onChange={(e) => setPrompt(e.target.value)}
-          placeholder="Usa {{id_nodo}} para interpolar respuestas..."
+          placeholder={
+            t?.openRouter.promptPlaceholder ??
+            "Use {{node_id}} to interpolate responses..."
+          }
           className={inputClass}
         />
       </label>
 
       <label htmlFor="openrouter-node-model" className="block">
         <span className="block text-gray-400 text-sm mb-1">
-          Modelo (vacío = usar perfil por defecto):
+          {t?.openRouter.modelLabel ?? "Model (empty = use profile default):"}
         </span>
         <select
           id="openrouter-node-model"
@@ -116,23 +127,29 @@ const OpenRouterNodeProperties = ({ data, id }: Props) => {
         >
           {OPENROUTER_PRESET_MODELS.map((m) => (
             <option key={m || "__default__"} value={m}>
-              {m || "Por defecto del perfil"}
+              {m || (t?.openRouter.modelDefaultOption ?? "Profile default")}
             </option>
           ))}
-          <option value="__custom__">Personalizado...</option>
+          <option value="__custom__">
+            {t?.openRouter.modelCustomOption ?? "Custom..."}
+          </option>
         </select>
         <input
           type="text"
           value={model}
           onChange={(e) => setModel(e.target.value)}
-          placeholder="Ej. google/gemini-2.5-flash"
+          placeholder={
+            t?.openRouter.modelPlaceholder ?? "e.g. google/gemini-2.5-flash"
+          }
           className={inputClass}
         />
       </label>
 
       <label htmlFor="openrouter-node-temperature" className="block">
         <div className="flex justify-between items-center mb-1">
-          <span className="text-sm font-medium text-gray-300">Temperature</span>
+          <span className="text-sm font-medium text-gray-300">
+            {t?.openRouter.temperatureLabel ?? "Temperature"}
+          </span>
           <span className="text-xs font-mono bg-gray-700 text-gray-100 px-2 py-0.5 rounded-full">
             {temperature.toFixed(2)}
           </span>
@@ -153,6 +170,7 @@ const OpenRouterNodeProperties = ({ data, id }: Props) => {
       <button
         type="button"
         onClick={handleSave}
+        aria-label={c?.saveAriaLabel ?? "Save node properties"}
         className="mt-2 self-center px-4 py-2 bg-green-600 hover:bg-green-500 text-white font-medium rounded-lg flex items-center gap-2 cursor-pointer transition-colors"
       >
         <Save size={16} />

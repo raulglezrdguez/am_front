@@ -32,6 +32,9 @@ const HttpNodeProperties = ({ data, id }: Props) => {
 
   if (!data) return null;
 
+  const t = dict?.exams.editExam.properties;
+  const c = t?.common;
+
   const handleSave = () => {
     const trimmedId = nodeId.trim() || id;
     const updatedData: HttpNodeData = {
@@ -41,7 +44,6 @@ const HttpNodeProperties = ({ data, id }: Props) => {
       method,
       responseType,
     };
-
     updateNodeData(id, trimmedId, { label, endpoint, method, responseType });
     setNodeSelected({
       id: trimmedId,
@@ -55,16 +57,18 @@ const HttpNodeProperties = ({ data, id }: Props) => {
   return (
     <div className="flex flex-col gap-3 border border-gray-700 bg-gray-800/60 rounded-2xl p-4 text-gray-200">
       <h2 className="text-base font-semibold text-gray-100 border-b border-gray-700 pb-2">
-        HTTP Node
+        {t?.http.title ?? "HTTP Node"}
       </h2>
 
       <label htmlFor="http-node-id" className="block">
-        <span className="block text-gray-400 text-sm mb-1">Node Id:</span>
+        <span className="block text-gray-400 text-sm mb-1">
+          {c?.nodeIdLabel ?? "Node Id:"}
+        </span>
         <input
           id="http-node-id"
           name="nodeId"
           type="text"
-          placeholder="nodeId..."
+          placeholder={c?.nodeIdPlaceholder ?? "nodeId..."}
           required
           value={nodeId}
           onChange={(e) => setNodeId(e.target.value)}
@@ -73,12 +77,14 @@ const HttpNodeProperties = ({ data, id }: Props) => {
       </label>
 
       <label htmlFor="http-node-label" className="block">
-        <span className="block text-gray-400 text-sm mb-1">Label:</span>
+        <span className="block text-gray-400 text-sm mb-1">
+          {c?.labelLabel ?? "Label:"}
+        </span>
         <input
           id="http-node-label"
           name="label"
           type="text"
-          placeholder="label..."
+          placeholder={c?.labelPlaceholder ?? "label..."}
           required
           value={label}
           onChange={(e) => setLabel(e.target.value)}
@@ -87,12 +93,14 @@ const HttpNodeProperties = ({ data, id }: Props) => {
       </label>
 
       <label htmlFor="http-node-endpoint" className="block">
-        <span className="block text-gray-400 text-sm mb-1">Endpoint:</span>
+        <span className="block text-gray-400 text-sm mb-1">
+          {t?.http.endpointLabel ?? "Endpoint:"}
+        </span>
         <input
           id="http-node-endpoint"
           name="endpoint"
           type="text"
-          placeholder="endpoint..."
+          placeholder={t?.http.endpointPlaceholder ?? "endpoint..."}
           required
           value={endpoint}
           onChange={(e) => setEndpoint(e.target.value)}
@@ -101,7 +109,9 @@ const HttpNodeProperties = ({ data, id }: Props) => {
       </label>
 
       <label htmlFor="http-node-method" className="block">
-        <span className="block text-gray-400 text-sm mb-1">Method:</span>
+        <span className="block text-gray-400 text-sm mb-1">
+          {t?.http.methodLabel ?? "Method:"}
+        </span>
         <select
           id="http-node-method"
           name="method"
@@ -118,7 +128,9 @@ const HttpNodeProperties = ({ data, id }: Props) => {
       </label>
 
       <label htmlFor="http-node-response-type" className="block">
-        <span className="block text-gray-400 text-sm mb-1">Response type:</span>
+        <span className="block text-gray-400 text-sm mb-1">
+          {t?.http.responseTypeLabel ?? "Response type:"}
+        </span>
         <select
           id="http-node-response-type"
           name="responseType"
@@ -137,7 +149,7 @@ const HttpNodeProperties = ({ data, id }: Props) => {
       <button
         type="button"
         onClick={handleSave}
-        aria-label="Save node properties"
+        aria-label={c?.saveAriaLabel ?? "Save node properties"}
         className="mt-2 self-center px-4 py-2 bg-green-600 hover:bg-green-500 text-white font-medium rounded-lg flex items-center gap-2 cursor-pointer transition-colors"
       >
         <Save size={16} />

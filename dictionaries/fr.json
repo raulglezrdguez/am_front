@@ -58,6 +58,57 @@
       "diagram": {
         "title": "Diagramme"
       },
+      "properties": {
+        "common": {
+          "nodeIdLabel": "Id du nœud :",
+          "nodeIdPlaceholder": "nodeId...",
+          "labelLabel": "Libellé :",
+          "labelPlaceholder": "libellé...",
+          "saveAriaLabel": "Enregistrer les propriétés du nœud",
+          "removeOptionAria": "Supprimer l'option",
+          "addOptionAria": "Ajouter une option"
+        },
+        "fallback": "Propriétés du nœud",
+        "input": { "title": "Nœud d'entrée" },
+        "output": {
+          "title": "Nœud de sortie",
+          "resultLabel": "Résultat :",
+          "resultPlaceholder": "résultat..."
+        },
+        "http": {
+          "title": "Nœud HTTP",
+          "endpointLabel": "Point de terminaison :",
+          "endpointPlaceholder": "endpoint...",
+          "methodLabel": "Méthode :",
+          "responseTypeLabel": "Type de réponse :"
+        },
+        "openRouter": {
+          "title": "Nœud OpenRouter",
+          "promptLabel": "Prompt :",
+          "promptPlaceholder": "Utilisez {{node_id}} pour interpoler les réponses...",
+          "modelLabel": "Modèle (vide = utiliser le profil par défaut) :",
+          "modelDefaultOption": "Par défaut du profil",
+          "modelCustomOption": "Personnalisé...",
+          "modelPlaceholder": "Ex. google/gemini-2.5-flash",
+          "temperatureLabel": "Température"
+        },
+        "question": {
+          "title": "Nœud de question",
+          "questionLabel": "Question :",
+          "questionPlaceholder": "question...",
+          "questionTypeLabel": "Type de question :",
+          "optionsTitle": "Options",
+          "optionIdPlaceholder": "id...",
+          "optionValuePlaceholder": "valeur..."
+        },
+        "edge": {
+          "title": "Arête",
+          "conditionLabel": "Condition :",
+          "conditionPlaceholder": "condition...",
+          "invalidCondition": "Expression de condition invalide !",
+          "saveSuccess": "Arête mise à jour !"
+        }
+      },
       "expression": {
         "title": "Expressions",
         "validId": "L'id est requis",
@@ -108,6 +159,7 @@
   "saving": "Enregistrement...",
   "cancel": "Annuler",
   "delete": "Supprimer",
+  "deleting": "Suppression...",
   "confirmDelete": "Confirmer la suppression",
   "yes": "Oui",
   "no": "Non"

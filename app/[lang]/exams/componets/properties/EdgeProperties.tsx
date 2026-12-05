@@ -27,34 +27,37 @@ const EdgeProperties = ({ edge }: Props) => {
 
   if (!currentEdge) return null;
 
+  const t = dict?.exams.editExam.properties.edge;
+
   const handleSave = () => {
     const { result } = isValidJavaScriptExpression(condition);
     if (!result) {
-      toast.error("Invalid condition expression!");
+      toast.error(t?.invalidCondition ?? "Invalid condition expression!");
       return;
     }
-
     updateEdgeData(currentEdge.id, { condition });
     setEdgeSelected({
       ...currentEdge,
       data: { ...currentEdge.data, condition },
     });
-    toast.success("Edge updated!");
+    toast.success(t?.saveSuccess ?? "Edge updated!");
   };
 
   return (
     <div className="flex flex-col gap-3 border border-gray-700 bg-gray-800/60 rounded-2xl p-4 text-gray-200">
       <h2 className="text-base font-semibold text-gray-100 border-b border-gray-700 pb-2">
-        Edge
+        {t?.title ?? "Edge"}
       </h2>
 
       <label htmlFor="edge-condition" className="block">
-        <span className="block text-gray-400 text-sm mb-1">Condition:</span>
+        <span className="block text-gray-400 text-sm mb-1">
+          {t?.conditionLabel ?? "Condition:"}
+        </span>
         <input
           id="edge-condition"
           name="condition"
           type="text"
-          placeholder="condition..."
+          placeholder={t?.conditionPlaceholder ?? "condition..."}
           value={condition}
           onChange={(e) => setCondition(e.target.value)}
           className="text-sm text-white bg-gray-900/80 border border-gray-600 focus:outline-none focus:ring-2 focus:ring-green-500 rounded-lg p-2 w-full"
@@ -64,7 +67,6 @@ const EdgeProperties = ({ edge }: Props) => {
       <button
         type="button"
         onClick={handleSave}
-        aria-label="Save edge properties"
         className="mt-2 self-center px-4 py-2 bg-green-600 hover:bg-green-500 text-white font-medium rounded-lg flex items-center gap-2 cursor-pointer transition-colors"
       >
         <Save size={16} />

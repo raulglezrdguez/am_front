@@ -58,6 +58,57 @@
       "diagram": {
         "title": "Diagramm"
       },
+      "properties": {
+        "common": {
+          "nodeIdLabel": "Knoten-ID:",
+          "nodeIdPlaceholder": "nodeId...",
+          "labelLabel": "Bezeichnung:",
+          "labelPlaceholder": "Bezeichnung...",
+          "saveAriaLabel": "Knoteneigenschaften speichern",
+          "removeOptionAria": "Option entfernen",
+          "addOptionAria": "Option hinzufügen"
+        },
+        "fallback": "Knoteneigenschaften",
+        "input": { "title": "Eingabeknoten" },
+        "output": {
+          "title": "Ausgabeknoten",
+          "resultLabel": "Ergebnis:",
+          "resultPlaceholder": "Ergebnis..."
+        },
+        "http": {
+          "title": "HTTP-Knoten",
+          "endpointLabel": "Endpunkt:",
+          "endpointPlaceholder": "endpoint...",
+          "methodLabel": "Methode:",
+          "responseTypeLabel": "Antworttyp:"
+        },
+        "openRouter": {
+          "title": "OpenRouter-Knoten",
+          "promptLabel": "Prompt:",
+          "promptPlaceholder": "Verwende {{node_id}} zur Interpolation von Antworten...",
+          "modelLabel": "Modell (leer = Profilstandard verwenden):",
+          "modelDefaultOption": "Profilstandard",
+          "modelCustomOption": "Benutzerdefiniert...",
+          "modelPlaceholder": "z. B. google/gemini-2.5-flash",
+          "temperatureLabel": "Temperatur"
+        },
+        "question": {
+          "title": "Frageknoten",
+          "questionLabel": "Frage:",
+          "questionPlaceholder": "Frage...",
+          "questionTypeLabel": "Fragetyp:",
+          "optionsTitle": "Optionen",
+          "optionIdPlaceholder": "id...",
+          "optionValuePlaceholder": "Wert..."
+        },
+        "edge": {
+          "title": "Kante",
+          "conditionLabel": "Bedingung:",
+          "conditionPlaceholder": "Bedingung...",
+          "invalidCondition": "Ungültiger Bedingungsausdruck!",
+          "saveSuccess": "Kante aktualisiert!"
+        }
+      },
       "expression": {
         "title": "Ausdrücke",
         "validId": "ID ist erforderlich",
@@ -108,6 +159,7 @@
   "saving": "Speichern...",
   "cancel": "Abbrechen",
   "delete": "Löschen",
+  "deleting": "Löschen...",
   "confirmDelete": "Löschung bestätigen",
   "yes": "Ja",
   "no": "Nein"

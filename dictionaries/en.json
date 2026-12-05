@@ -58,6 +58,57 @@
       "diagram": {
         "title": "Diagram"
       },
+      "properties": {
+        "common": {
+          "nodeIdLabel": "Node Id:",
+          "nodeIdPlaceholder": "nodeId...",
+          "labelLabel": "Label:",
+          "labelPlaceholder": "label...",
+          "saveAriaLabel": "Save node properties",
+          "removeOptionAria": "Remove option",
+          "addOptionAria": "Add option"
+        },
+        "fallback": "Node Properties",
+        "input": { "title": "Input Node" },
+        "output": {
+          "title": "Output Node",
+          "resultLabel": "Result:",
+          "resultPlaceholder": "result..."
+        },
+        "http": {
+          "title": "HTTP Node",
+          "endpointLabel": "Endpoint:",
+          "endpointPlaceholder": "endpoint...",
+          "methodLabel": "Method:",
+          "responseTypeLabel": "Response type:"
+        },
+        "openRouter": {
+          "title": "OpenRouter Node",
+          "promptLabel": "Prompt:",
+          "promptPlaceholder": "Use {{node_id}} to interpolate responses...",
+          "modelLabel": "Model (empty = use profile default):",
+          "modelDefaultOption": "Profile default",
+          "modelCustomOption": "Custom...",
+          "modelPlaceholder": "e.g. google/gemini-2.5-flash",
+          "temperatureLabel": "Temperature"
+        },
+        "question": {
+          "title": "Question Node",
+          "questionLabel": "Question:",
+          "questionPlaceholder": "question...",
+          "questionTypeLabel": "Question type:",
+          "optionsTitle": "Options",
+          "optionIdPlaceholder": "id...",
+          "optionValuePlaceholder": "value..."
+        },
+        "edge": {
+          "title": "Edge",
+          "conditionLabel": "Condition:",
+          "conditionPlaceholder": "condition...",
+          "invalidCondition": "Invalid condition expression!",
+          "saveSuccess": "Edge updated!"
+        }
+      },
       "expression": {
         "title": "Expressions",
         "validId": "id is required",
@@ -108,6 +159,7 @@
   "saving": "Saving...",
   "cancel": "Cancel",
   "delete": "Delete",
+  "deleting": "Deleting...",
   "confirmDelete": "Confirm deletion",
   "yes": "Yes",
   "no": "No"

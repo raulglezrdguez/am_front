@@ -5,6 +5,7 @@ import Link from "next/link";
 import EmptyExamsState from "./EmptyExamsState";
 import { useExamsStore } from "@/lib/stores/examsStore";
 import { useDeleteExam } from "@/lib/hooks/useDeleteExam";
+import useDictionary from "@/lib/hooks/useDictionary";
 
 export function ExamsList({
   exams,
@@ -13,6 +14,7 @@ export function ExamsList({
   exams: Exam[];
   isLoading?: boolean;
 }) {
+  const { dict } = useDictionary();
   const deletingId = useExamsStore((s) => s.deletingId);
   const requestDelete = useExamsStore((s) => s.requestDelete);
   const skipDeleteConfirm = useExamsStore((s) => s.skipDeleteConfirm);
@@ -74,7 +76,7 @@ export function ExamsList({
                   aria-label={`Eliminar examen ${exam.title}`}
                   className="relative z-10 pointer-events-auto shrink-0 px-3 py-1.5 rounded-lg text-xs font-medium bg-red-800/70 hover:bg-red-700 text-white disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-red-400"
                 >
-                  {isDeleting ? "Eliminando…" : "Eliminar"}
+                  {isDeleting ? dict?.deleting : dict?.delete}
                 </button>
               </div>
 
