@@ -22,7 +22,14 @@
     "popupBlockedError": "The popup was blocked by the browser",
     "googleLoginError": "Error signing in with Google",
     "noAccountText": "Don't have an account?",
-    "registerLinkText": "Register"
+    "registerLinkText": "Register",
+    "invalidCredentials": "Invalid email or password",
+    "authErrors": {
+      "unauthorizedDomain": "Unauthorized domain in Firebase ({host}). Add it in Authentication → Settings → Authorized domains.",
+      "operationNotAllowed": "Google provider is not enabled in Firebase (Authentication → Sign-in method).",
+      "invalidApiKey": "The Firebase API key is invalid for this project.",
+      "configurationNotFound": "Firebase project configuration not found."
+    }
   },
   "register": {
     "passwordDontMatch": "Passwords do not match",
@@ -33,10 +40,55 @@
     "confirmPasswordPlaceholder": "Confirm password",
     "createAccount": "Create account"
   },
+  "profile": {
+    "userPrefix": "User: {name}",
+    "defaultDescription": "Configure your default OpenRouter values for the exams.",
+    "activeKeyNotice": "Active key registered: {hint}",
+    "fields": {
+      "apiKeyLabel": "OpenRouter API Key",
+      "apiKeyKeepHint": "(leave empty to keep current)",
+      "labelLabel": "Label",
+      "defaultModelLabel": "Default model (if the node doesn't specify one)",
+      "modelsListLabel": "Default models in fallback order (one per line or comma-separated)",
+      "temperatureLabel": "Default temperature",
+      "activeLabel": "Active configuration"
+    },
+    "toast": {
+      "saveSuccess": "OpenRouter configuration saved",
+      "saveError": "Error saving configuration",
+      "deleteSuccess": "Configuration deleted",
+      "deleteError": "Error deleting configuration"
+    }
+  },
   "exams": {
     "title": "List of exams",
     "emptyExams": "No exams available",
     "newExam": "Create exam",
+    "hideDetails": "Hide details",
+    "showDetails": "Show details",
+    "skipConfirmLabel": "Don't ask before deleting",
+    "testExecution": {
+      "title": "Flow test mode",
+      "closeAria": "Close execution panel and stop test",
+      "closeTitle": "Stop and return to palette",
+      "statusLabel": "Status:",
+      "restart": "Restart",
+      "currentNode": "Current node: {label} ({id})",
+      "submitContinue": "Submit and continue",
+      "answerPlaceholder": "Type a test answer...",
+      "contextTitle": "Context:",
+      "contextPlaceholder": "Test context...",
+      "completedMessage": "Test execution finished. You can review the answers or restart.",
+      "runningMessage": "Watch the traversal on the canvas. Click any node to inspect its properties on the right.",
+      "answersTitle": "Test answers and outputs:",
+      "status": {
+        "idle": "Idle",
+        "running": "Running",
+        "waiting_input": "Waiting for input",
+        "completed": "Completed",
+        "error": "Error"
+      }
+    },
     "createExam": {
       "title": "Title",
       "subtitle": "Subtitle",
@@ -56,7 +108,13 @@
     "editExam": {
       "title": "Edit examen",
       "diagram": {
-        "title": "Diagram"
+        "title": "Diagram",
+        "run": "Run",
+        "saveSuccess": "Diagram saved!",
+        "loadError": "Error loading diagram",
+        "initError": "Error initializing diagram",
+        "saveError": "Failed to save diagram",
+        "saveErrorToast": "Failed to save diagram"
       },
       "properties": {
         "common": {
@@ -107,50 +165,22 @@
           "conditionPlaceholder": "condition...",
           "invalidCondition": "Invalid condition expression!",
           "saveSuccess": "Edge updated!"
+        },
+        "nodeStatus": {
+          "runningAria": "Node running",
+          "executedAria": "Node executed",
+          "errorAria": "Node error"
         }
       },
-      "expression": {
-        "title": "Expressions",
-        "validId": "id is required",
-        "validLabel": "Label is required",
-        "validVariable": "Variable is required",
-        "validValue": "Value is required",
-        "saveSuccess": "Expression saved!",
-        "saveError": "Error saving expression!",
-        "item": {
-          "label": "Label",
-          "reference": "Reference",
-          "variable": "Variable",
-          "operator": "Operator",
-          "value": "Value"
-        }
-      }
-    },
-    "questions": {
-      "label": "Questions",
-      "saveError": "Error saving question!",
-      "saveSuccess": "Question saved!",
-      "updateError": "Error updating question!",
-      "updateSuccess": "Question updated!",
-      "deleteError": "Error deleting question!",
-      "deleteSuccess": "Question deleted!",
-      "card": {
-        "text": "Text",
-        "type": "Type",
-        "expression": "Expressions",
-        "reference": "Reference"
+      "formPanel": {
+        "saveError": "Error saving exam",
+        "saveSuccess": "Exam \"{title}\" saved!"
       },
-      "edit": {
-        "identifier": "Identifier",
-        "text": "Question text",
-        "kind": "Answer kind",
-        "reference": "Reference",
-        "expression": "Expressions definition",
-        "variable": "Variable",
-        "operator": "Operator",
-        "value": "Value",
-        "answers": "Answers",
-        "answer": "Answer"
+      "deleteDialog": {
+        "title": "Delete exam",
+        "descriptionPrefix": "Do you want to delete ",
+        "descriptionSuffix": "? This action cannot be undone. It can only be deleted if it has no associated statistics.",
+        "skipConfirm": "Don't ask again"
       }
     }
   },

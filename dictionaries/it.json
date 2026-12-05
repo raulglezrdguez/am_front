@@ -22,7 +22,14 @@
     "popupBlockedError": "Il popup è stato bloccato dal browser",
     "googleLoginError": "Errore di accesso con Google",
     "noAccountText": "Non hai un account?",
-    "registerLinkText": "Registrati"
+    "registerLinkText": "Registrati",
+    "invalidCredentials": "Email o password non validi",
+    "authErrors": {
+      "unauthorizedDomain": "Dominio non autorizzato in Firebase ({host}). Aggiungilo in Authentication → Settings → Authorized domains.",
+      "operationNotAllowed": "Il provider Google non è abilitato in Firebase (Authentication → Sign-in method).",
+      "invalidApiKey": "La chiave API di Firebase non è valida per questo progetto.",
+      "configurationNotFound": "Configurazione del progetto Firebase non trovata."
+    }
   },
   "register": {
     "passwordDontMatch": "Le password non coincidono",
@@ -33,10 +40,55 @@
     "confirmPasswordPlaceholder": "Conferma password",
     "createAccount": "Crea account"
   },
+  "profile": {
+    "userPrefix": "Utente: {name}",
+    "defaultDescription": "Configura i tuoi valori OpenRouter predefiniti per gli esami.",
+    "activeKeyNotice": "Chiave attiva registrata: {hint}",
+    "fields": {
+      "apiKeyLabel": "Chiave API OpenRouter",
+      "apiKeyKeepHint": "(lascia vuoto per mantenere quella attuale)",
+      "labelLabel": "Etichetta",
+      "defaultModelLabel": "Modello predefinito (se il nodo non ne specifica uno)",
+      "modelsListLabel": "Modelli predefiniti in ordine di fallback (uno per riga o separati da virgola)",
+      "temperatureLabel": "Temperatura predefinita",
+      "activeLabel": "Configurazione attiva"
+    },
+    "toast": {
+      "saveSuccess": "Configurazione OpenRouter salvata",
+      "saveError": "Errore durante il salvataggio della configurazione",
+      "deleteSuccess": "Configurazione eliminata",
+      "deleteError": "Errore durante l'eliminazione della configurazione"
+    }
+  },
   "exams": {
     "title": "Elenco degli esami",
     "emptyExams": "Nessun esame disponibile",
     "newExam": "Crea esame",
+    "hideDetails": "Nascondi dettagli",
+    "showDetails": "Mostra dettagli",
+    "skipConfirmLabel": "Non chiedere prima di eliminare",
+    "testExecution": {
+      "title": "Modalità test del flusso",
+      "closeAria": "Chiudi il pannello di esecuzione e interrompi il test",
+      "closeTitle": "Interrompi e torna alla palette",
+      "statusLabel": "Stato:",
+      "restart": "Riavvia",
+      "currentNode": "Nodo corrente: {label} ({id})",
+      "submitContinue": "Invia e continua",
+      "answerPlaceholder": "Scrivi una risposta di test...",
+      "contextTitle": "Contesto:",
+      "contextPlaceholder": "Contesto di test...",
+      "completedMessage": "Esecuzione del test terminata. Puoi rivedere le risposte o riavviare.",
+      "runningMessage": "Osserva il percorso sulla tela. Clicca su qualsiasi nodo per ispezionarne le proprietà a destra.",
+      "answersTitle": "Risposte e output di test:",
+      "status": {
+        "idle": "Inattivo",
+        "running": "In esecuzione",
+        "waiting_input": "In attesa di input",
+        "completed": "Completato",
+        "error": "Errore"
+      }
+    },
     "createExam": {
       "title": "Titolo",
       "subtitle": "Sottotitolo",
@@ -56,7 +108,13 @@
     "editExam": {
       "title": "Modifica esame",
       "diagram": {
-        "title": "Diagramma"
+        "title": "Diagramma",
+        "run": "Esegui",
+        "saveSuccess": "Diagramma salvato!",
+        "loadError": "Errore durante il caricamento del diagramma",
+        "initError": "Errore durante l'inizializzazione del diagramma",
+        "saveError": "Errore durante il salvataggio del diagramma",
+        "saveErrorToast": "Errore durante il salvataggio del diagramma"
       },
       "properties": {
         "common": {
@@ -107,50 +165,22 @@
           "conditionPlaceholder": "condizione...",
           "invalidCondition": "Espressione della condizione non valida!",
           "saveSuccess": "Arco aggiornato!"
+        },
+        "nodeStatus": {
+          "runningAria": "Nodo in esecuzione",
+          "executedAria": "Nodo eseguito",
+          "errorAria": "Errore nel nodo"
         }
       },
-      "expression": {
-        "title": "Espressioni",
-        "validId": "L'id è obbligatorio",
-        "validLabel": "L'etichetta è obbligatoria",
-        "validVariable": "La variabile è obbligatoria",
-        "validValue": "Il valore è obbligatorio",
-        "saveSuccess": "Espressione salvata!",
-        "saveError": "Errore durante il salvataggio dell'espressione!",
-        "item": {
-          "label": "Etichetta",
-          "reference": "Riferimento",
-          "variable": "Variabile",
-          "operator": "Operatore",
-          "value": "Valore"
-        }
-      }
-    },
-    "questions": {
-      "label": "Domande",
-      "saveError": "Errore nel salvataggio della domanda!",
-      "saveSuccess": "Domanda salvata!",
-      "updateError": "Errore nell'aggiornamento della domanda!",
-      "updateSuccess": "Domanda aggiornata!",
-      "deleteError": "Errore durante l'eliminazione della domanda!",
-      "deleteSuccess": "Domanda eliminata!",
-      "card": {
-        "text": "Testo",
-        "type": "Tipo",
-        "expression": "Espressioni",
-        "reference": "Riferimento"
+      "formPanel": {
+        "saveError": "Errore durante il salvataggio dell'esame",
+        "saveSuccess": "Esame \"{title}\" salvato!"
       },
-      "edit": {
-        "identifier": "Identificatore",
-        "text": "Testo della domanda",
-        "kind": "Tipo di risposta",
-        "reference": "Riferimento",
-        "expression": "Definizione delle espressioni",
-        "variable": "Variabile",
-        "operator": "Operatore",
-        "value": "Valore",
-        "answers": "Risposte",
-        "answer": "Risposta"
+      "deleteDialog": {
+        "title": "Elimina esame",
+        "descriptionPrefix": "Vuoi eliminare ",
+        "descriptionSuffix": "? Questa azione non può essere annullata. Può essere eliminato solo se non ha statistiche associate.",
+        "skipConfirm": "Non chiedere più"
       }
     }
   },

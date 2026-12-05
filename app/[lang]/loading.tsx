@@ -14,7 +14,7 @@ export default function Loading() {
         {/* núcleo */}
         <span className="h-2.5 w-2.5 animate-pulse rounded-full bg-green-400 motion-reduce:animate-none" />
       </span>
-      <span className="sr-only">Loading…</span>
+      <span className="sr-only">Loading...</span>
     </div>
   );
 }

@@ -2,9 +2,10 @@
 
 import { useEffect, useState } from "react";
 import { KeyRound, Save, Trash2 } from "lucide-react";
-import { toast } from "sonner";
 import { useAuthStore } from "@/lib/stores/user";
 import useDictionary from "@/lib/hooks/useDictionary";
+import { notify } from "@/lib/utils/notify";
+import { interpolate } from "@/lib/utils/interpolate";
 
 type OpenRouterConfigData = {
   _id: string;
@@ -17,6 +18,11 @@ type OpenRouterConfigData = {
   isActive: boolean;
 };
 
+// Valores técnicos por defecto — NO traducir.
+const DEFAULT_LABEL = "Default OpenRouter";
+const DEFAULT_MODEL = "google/gemini-2.5-flash";
+const DEFAULT_MODELS = "google/gemini-2.5-flash\ngoogle/gemini-2.5-pro";
+
 export default function ProfilePage() {
   const { dict, lang } = useDictionary();
   const { isAuthenticated, getUserData } = useAuthStore();
@@ -27,13 +33,13 @@ export default function ProfilePage() {
   const [saving, setSaving] = useState(false);
 
   const [apiKey, setApiKey] = useState("");
-  const [label, setLabel] = useState("Default OpenRouter");
-  const [defaultModel, setDefaultModel] = useState("google/gemini-2.5-flash");
-  const [modelsText, setModelsText] = useState(
-    "google/gemini-2.5-flash\ngoogle/gemini-2.5-pro",
-  );
+  const [label, setLabel] = useState(DEFAULT_LABEL);
+  const [defaultModel, setDefaultModel] = useState(DEFAULT_MODEL);
+  const [modelsText, setModelsText] = useState(DEFAULT_MODELS);
   const [temperature, setTemperature] = useState(1.0);
   const [isActive, setIsActive] = useState(true);
+
+  const t = dict?.profile;
 
   useEffect(() => {
     let active = true;
@@ -45,8 +51,8 @@ export default function ProfilePage() {
         if (active && res.ok && json.data) {
           const cfg: OpenRouterConfigData = json.data;
           setConfig(cfg);
-          setLabel(cfg.label || "Default OpenRouter");
-          setDefaultModel(cfg.defaultModel || "google/gemini-2.5-flash");
+          setLabel(cfg.label || DEFAULT_LABEL);
+          setDefaultModel(cfg.defaultModel || DEFAULT_MODEL);
           setModelsText((cfg.models || []).join("\n"));
           setTemperature(
             typeof cfg.temperature === "number" ? cfg.temperature : 1.0,
@@ -93,14 +99,14 @@ export default function ProfilePage() {
       });
       const json = await res.json();
       if (!res.ok) {
-        throw new Error(json.error || "Error guardando configuración");
+        throw new Error(json.error || t?.toast.saveError);
       }
 
       setConfig(json.data);
       setApiKey("");
-      toast.success("Configuración de OpenRouter guardada");
+      notify.success(t?.toast.saveSuccess, "OpenRouter configuration saved");
     } catch (err) {
-      toast.error((err as Error).message);
+      notify.error((err as Error).message, "Error saving configuration");
     } finally {
       setSaving(false);
     }
@@ -112,13 +118,13 @@ export default function ProfilePage() {
       const res = await fetch("/api/openrouter", { method: "DELETE" });
       if (!res.ok) {
         const json = await res.json().catch(() => ({}));
-        throw new Error(json.error || "Error eliminando configuración");
+        throw new Error(json.error || t?.toast.deleteError);
       }
       setConfig(null);
       setApiKey("");
-      toast.success("Configuración eliminada");
+      notify.success(t?.toast.deleteSuccess, "Configuration deleted");
     } catch (err) {
-      toast.error((err as Error).message);
+      notify.error((err as Error).message, "Error deleting configuration");
     } finally {
       setSaving(false);
     }
@@ -131,12 +137,18 @@ export default function ProfilePage() {
           <h1 className="text-2xl font-bold">{dict?.header.profile}</h1>
           <p className="text-sm text-gray-400 mt-1">
             {isAuthenticated && userData
-              ? `Usuario: ${userData.displayName || userData.email}`
-              : "Configura tus valores por defecto de OpenRouter para los exámenes."}
+              ? interpolate(t?.userPrefix ?? "User: {name}", {
+                  name: userData.displayName || userData.email || "",
+                })
+              : (t?.defaultDescription ??
+                "Configure your default OpenRouter values for the exams.")}
           </p>
           {config?.hasKey && (
             <p className="text-xs text-emerald-400 mt-1">
-              Clave activa registrada: {config.keyHint}
+              {interpolate(
+                t?.activeKeyNotice ?? "Active key registered: {hint}",
+                { hint: config.keyHint },
+              )}
             </p>
           )}
         </div>
@@ -147,8 +159,11 @@ export default function ProfilePage() {
           <form onSubmit={handleSave} className="space-y-4">
             <div>
               <label className="block text-sm text-gray-300 mb-1">
-                OpenRouter API Key{" "}
-                {config?.hasKey ? "(dejar vacío para mantener actual)" : ""}
+                {t?.fields.apiKeyLabel ?? "OpenRouter API Key"}{" "}
+                {config?.hasKey
+                  ? (t?.fields.apiKeyKeepHint ??
+                    "(leave empty to keep current)")
+                  : ""}
               </label>
               <div className="relative">
                 <input
@@ -168,7 +183,7 @@ export default function ProfilePage() {
 
             <div>
               <label className="block text-sm text-gray-300 mb-1">
-                Etiqueta
+                {t?.fields.labelLabel ?? "Label"}
               </label>
               <input
                 type="text"
@@ -180,7 +195,8 @@ export default function ProfilePage() {
 
             <div>
               <label className="block text-sm text-gray-300 mb-1">
-                Modelo por defecto (si el nodo no especifica uno)
+                {t?.fields.defaultModelLabel ??
+                  "Default model (if the node doesn't specify one)"}
               </label>
               <input
                 type="text"
@@ -193,8 +209,8 @@ export default function ProfilePage() {
 
             <div>
               <label className="block text-sm text-gray-300 mb-1">
-                Modelos por defecto en orden de fallback (uno por línea o
-                separados por coma)
+                {t?.fields.modelsListLabel ??
+                  "Default models in fallback order (one per line or comma-separated)"}
               </label>
               <textarea
                 rows={4}
@@ -206,7 +222,9 @@ export default function ProfilePage() {
 
             <div>
               <div className="flex justify-between text-sm text-gray-300 mb-1">
-                <span>Temperatura por defecto</span>
+                <span>
+                  {t?.fields.temperatureLabel ?? "Default temperature"}
+                </span>
                 <span className="font-mono">{temperature.toFixed(2)}</span>
               </div>
               <input
@@ -227,7 +245,7 @@ export default function ProfilePage() {
                 onChange={(e) => setIsActive(e.target.checked)}
                 className="rounded accent-green-500"
               />
-              <span>Configuración activa</span>
+              <span>{t?.fields.activeLabel ?? "Active configuration"}</span>
             </label>
 
             <div className="flex items-center justify-between pt-2">

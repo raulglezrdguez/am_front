@@ -7,6 +7,7 @@ import * as Switch from "@radix-ui/react-switch";
 import { useExamsStore } from "@/lib/stores/examsStore";
 
 export function SkipConfirmToggle() {
+  const { dict } = useDictionary();
   const skipDeleteConfirm = useExamsStore((s) => s.skipDeleteConfirm);
   const setSkipDeleteConfirm = useExamsStore((s) => s.setSkipDeleteConfirm);
 
@@ -24,7 +25,7 @@ export function SkipConfirmToggle() {
         htmlFor="skip-delete-confirm-header"
         className="text-xs text-gray-300 cursor-pointer select-none"
       >
-        No preguntar al eliminar
+        {dict?.exams.skipConfirmLabel ?? "Don't ask before deleting"}
       </label>
     </div>
   );

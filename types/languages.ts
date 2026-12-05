@@ -27,6 +27,13 @@ export type Dictionary = {
     googleLoginError: string;
     noAccountText: string;
     registerLinkText: string;
+    invalidCredentials: string;
+    authErrors: {
+      unauthorizedDomain: string;
+      operationNotAllowed: string;
+      invalidApiKey: string;
+      configurationNotFound: string;
+    };
   };
   register: {
     passwordDontMatch: string;
@@ -37,10 +44,56 @@ export type Dictionary = {
     confirmPasswordPlaceholder: string;
     createAccount: string;
   };
+  profile: {
+    userPrefix: string;
+    defaultDescription: string;
+    activeKeyNotice: string;
+    fields: {
+      apiKeyLabel: string;
+      apiKeyKeepHint: string;
+      labelLabel: string;
+      defaultModelLabel: string;
+      modelsListLabel: string;
+      temperatureLabel: string;
+      activeLabel: string;
+    };
+    toast: {
+      saveSuccess: string;
+      saveError: string;
+      deleteSuccess: string;
+      deleteError: string;
+    };
+  };
   exams: {
     title: string;
     emptyExams: string;
     newExam: string;
+    hideDetails: string;
+    showDetails: string;
+    skipConfirmLabel: string;
+    testExecution: {
+      title: string;
+      closeAria: string;
+      closeTitle: string;
+      statusLabel: string;
+      restart: string;
+      currentNode: string; // con {label} y {id}
+      submitContinue: string;
+      answerPlaceholder: string;
+      contextTitle: string;
+      contextPlaceholder: string;
+      completedMessage: string;
+      runningMessage: string;
+      answersTitle: string;
+      // estados del flow
+      status: {
+        idle: string;
+        running: string;
+        waiting_input: string;
+        completed: string;
+        error: string;
+      };
+    };
     createExam: {
       title: string;
       subtitle: string;
@@ -61,6 +114,12 @@ export type Dictionary = {
       title: string;
       diagram: {
         title: string;
+        run: string;
+        saveSuccess: string;
+        loadError: string;
+        initError: string;
+        saveError: string;
+        saveErrorToast: string;
       };
       properties: {
         common: {
@@ -112,49 +171,21 @@ export type Dictionary = {
           invalidCondition: string;
           saveSuccess: string;
         };
-      };
-      expression: {
-        title: string;
-        validId: string;
-        validLabel: string;
-        validVariable: string;
-        validValue: string;
-        saveSuccess: string;
-        saveError: string;
-        item: {
-          label: string;
-          reference: string;
-          variable: string;
-          operator: string;
-          value: string;
+        nodeStatus: {
+          runningAria: string;
+          executedAria: string;
+          errorAria: string;
         };
       };
-    };
-    questions: {
-      label: string;
-      saveError: string;
-      saveSuccess: string;
-      updateError: string;
-      updateSuccess: string;
-      deleteError: string;
-      deleteSuccess: string;
-      card: {
-        text: string;
-        type: string;
-        expression: string;
-        reference: string;
+      formPanel: {
+        saveError: string;
+        saveSuccess: string;
       };
-      edit: {
-        identifier: string;
-        text: string;
-        kind: string;
-        reference: string;
-        expression: string;
-        variable: string;
-        operator: string;
-        value: string;
-        answers: string;
-        answer: string;
+      deleteDialog: {
+        title: string;
+        descriptionPrefix: string;
+        descriptionSuffix: string;
+        skipConfirm: string;
       };
     };
   };

@@ -22,7 +22,14 @@
     "popupBlockedError": "La fenêtre contextuelle a été bloquée par le navigateur",
     "googleLoginError": "Erreur de connexion avec Google",
     "noAccountText": "Pas de compte ?",
-    "registerLinkText": "S'inscrire"
+    "registerLinkText": "S'inscrire",
+    "invalidCredentials": "E-mail ou mot de passe invalide",
+    "authErrors": {
+      "unauthorizedDomain": "Domaine non autorisé dans Firebase ({host}). Ajoutez-le dans Authentication → Settings → Authorized domains.",
+      "operationNotAllowed": "Le fournisseur Google n'est pas activé dans Firebase (Authentication → Sign-in method).",
+      "invalidApiKey": "La clé API Firebase n'est pas valide pour ce projet.",
+      "configurationNotFound": "Configuration du projet Firebase introuvable."
+    }
   },
   "register": {
     "passwordDontMatch": "Les mots de passe ne correspondent pas",
@@ -33,10 +40,55 @@
     "confirmPasswordPlaceholder": "Confirmer le mot de passe",
     "createAccount": "Créer un compte"
   },
+  "profile": {
+    "userPrefix": "Utilisateur : {name}",
+    "defaultDescription": "Configurez vos valeurs OpenRouter par défaut pour les examens.",
+    "activeKeyNotice": "Clé active enregistrée : {hint}",
+    "fields": {
+      "apiKeyLabel": "Clé API OpenRouter",
+      "apiKeyKeepHint": "(laisser vide pour conserver l'actuelle)",
+      "labelLabel": "Libellé",
+      "defaultModelLabel": "Modèle par défaut (si le nœud n'en spécifie pas)",
+      "modelsListLabel": "Modèles par défaut par ordre de secours (un par ligne ou séparés par des virgules)",
+      "temperatureLabel": "Température par défaut",
+      "activeLabel": "Configuration active"
+    },
+    "toast": {
+      "saveSuccess": "Configuration OpenRouter enregistrée",
+      "saveError": "Erreur lors de l'enregistrement de la configuration",
+      "deleteSuccess": "Configuration supprimée",
+      "deleteError": "Erreur lors de la suppression de la configuration"
+    }
+  },
   "exams": {
     "title": "Liste des examens",
     "emptyExams": "Aucun examen disponible",
     "newExam": "Créer un examen",
+    "hideDetails": "Masquer les détails",
+    "showDetails": "Afficher les détails",
+    "skipConfirmLabel": "Ne pas demander avant de supprimer",
+    "testExecution": {
+      "title": "Mode test du flux",
+      "closeAria": "Fermer le panneau d'exécution et arrêter le test",
+      "closeTitle": "Arrêter et revenir à la palette",
+      "statusLabel": "Statut :",
+      "restart": "Redémarrer",
+      "currentNode": "Nœud actuel : {label} ({id})",
+      "submitContinue": "Envoyer et continuer",
+      "answerPlaceholder": "Saisissez une réponse de test...",
+      "contextTitle": "Contexte :",
+      "contextPlaceholder": "Contexte de test...",
+      "completedMessage": "Exécution du test terminée. Vous pouvez consulter les réponses ou redémarrer.",
+      "runningMessage": "Observez le parcours sur le canevas. Cliquez sur un nœud pour inspecter ses propriétés à droite.",
+      "answersTitle": "Réponses et sorties de test :",
+      "status": {
+        "idle": "Inactif",
+        "running": "En cours",
+        "waiting_input": "En attente de saisie",
+        "completed": "Terminé",
+        "error": "Erreur"
+      }
+    },
     "createExam": {
       "title": "Titre",
       "subtitle": "Sous-titre",
@@ -56,7 +108,13 @@
     "editExam": {
       "title": "Modifier l'examen",
       "diagram": {
-        "title": "Diagramme"
+        "title": "Diagramme",
+        "run": "Exécuter",
+        "saveSuccess": "Diagramme enregistré !",
+        "loadError": "Erreur lors du chargement du diagramme",
+        "initError": "Erreur lors de l'initialisation du diagramme",
+        "saveError": "Échec de l'enregistrement du diagramme",
+        "saveErrorToast": "Échec de l'enregistrement du diagramme"
       },
       "properties": {
         "common": {
@@ -107,50 +165,22 @@
           "conditionPlaceholder": "condition...",
           "invalidCondition": "Expression de condition invalide !",
           "saveSuccess": "Arête mise à jour !"
+        },
+        "nodeStatus": {
+          "runningAria": "Nœud en cours d'exécution",
+          "executedAria": "Nœud exécuté",
+          "errorAria": "Erreur du nœud"
         }
       },
-      "expression": {
-        "title": "Expressions",
-        "validId": "L'id est requis",
-        "validLabel": "Le libellé est requis",
-        "validVariable": "La variable est requise",
-        "validValue": "La valeur est requise",
-        "saveSuccess": "Expression enregistrée !",
-        "saveError": "Erreur lors de l'enregistrement de l'expression !",
-        "item": {
-          "label": "Libellé",
-          "reference": "Référence",
-          "variable": "Variable",
-          "operator": "Opérateur",
-          "value": "Valeur"
-        }
-      }
-    },
-    "questions": {
-      "label": "Questions",
-      "saveError": "Erreur lors de l'enregistrement de la question !",
-      "saveSuccess": "Question enregistrée !",
-      "updateError": "Erreur lors de la mise à jour de la question !",
-      "updateSuccess": "Question mise à jour !",
-      "deleteError": "Erreur lors de la suppression de la question !",
-      "deleteSuccess": "Question supprimée !",
-      "card": {
-        "text": "Texte",
-        "type": "Type",
-        "expression": "Expressions",
-        "reference": "Référence"
+      "formPanel": {
+        "saveError": "Erreur lors de l'enregistrement de l'examen",
+        "saveSuccess": "Examen \"{title}\" enregistré !"
       },
-      "edit": {
-        "identifier": "Identifiant",
-        "text": "Texte de la question",
-        "kind": "Type de réponse",
-        "reference": "Référence",
-        "expression": "Définition des expressions",
-        "variable": "Variable",
-        "operator": "Opérateur",
-        "value": "Valeur",
-        "answers": "Réponses",
-        "answer": "Réponse"
+      "deleteDialog": {
+        "title": "Supprimer l'examen",
+        "descriptionPrefix": "Voulez-vous supprimer ",
+        "descriptionSuffix": " ? Cette action est irréversible. Il ne peut être supprimé que s'il n'a pas de statistiques associées.",
+        "skipConfirm": "Ne plus demander"
       }
     }
   },

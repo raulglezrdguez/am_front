@@ -15,6 +15,7 @@ import { auth, googleProvider } from "@/lib/firebase/config";
 import { useAuthStore } from "@/lib/stores/user";
 import useDictionary from "@/lib/hooks/useDictionary";
 import ErrorMessage from "@/components/ErrorMessage";
+import { interpolate } from "@/lib/utils/interpolate";
 
 // Errores en los que el popup no es viable: reintentar con redirect.
 const POPUP_FALLBACK_CODES = new Set([
@@ -45,23 +46,38 @@ export default function LoginPage() {
   const describeAuthError = useCallback(
     (err: unknown) => {
       const code = (err as AuthError)?.code ?? "unknown";
+      const t = dict?.login;
+
       switch (code) {
         case "auth/popup-blocked":
-          return (
-            dict?.login.popupBlockedError ??
-            "The popup was blocked by the browser"
+          return t?.popupBlockedError ?? "The popup was blocked by the browser";
+        case "auth/unauthorized-domain": {
+          const host =
+            typeof window !== "undefined" ? window.location.hostname : "";
+          return interpolate(
+            t?.authErrors.unauthorizedDomain ??
+              "Unauthorized domain in Firebase ({host}). Add it in Authentication → Settings → Authorized domains.",
+            { host },
           );
-        case "auth/unauthorized-domain":
-          return `Dominio no autorizado en Firebase (${typeof window !== "undefined" ? window.location.hostname : ""}). Añádelo en Authentication → Settings → Authorized domains.`;
+        }
         case "auth/operation-not-allowed":
-          return "El proveedor Google no está habilitado en Firebase (Authentication → Sign-in method).";
+          return (
+            t?.authErrors.operationNotAllowed ??
+            "Google provider is not enabled in Firebase (Authentication → Sign-in method)."
+          );
         case "auth/invalid-api-key":
-          return "La API key de Firebase no es válida para este proyecto.";
+          return (
+            t?.authErrors.invalidApiKey ??
+            "The Firebase API key is invalid for this project."
+          );
         case "auth/configuration-not-found":
-          return "No se encontró la configuración del proyecto Firebase.";
+          return (
+            t?.authErrors.configurationNotFound ??
+            "Firebase project configuration not found."
+          );
         default:
           return `${
-            dict?.login.googleLoginError ?? "Error signing in with Google"
+            t?.googleLoginError ?? "Error signing in with Google"
           } (${code})`;
       }
     },
@@ -91,7 +107,7 @@ export default function LoginPage() {
     try {
       await signInWithEmailAndPassword(auth, email, password);
     } catch {
-      setError(dict?.login.error || "Invalid credentials");
+      setError(dict?.login.invalidCredentials ?? "Invalid email or password");
     } finally {
       setLoading(false);
     }

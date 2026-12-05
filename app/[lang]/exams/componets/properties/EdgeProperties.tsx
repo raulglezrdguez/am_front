@@ -2,11 +2,11 @@
 
 import { useMemo, useState } from "react";
 import { Save } from "lucide-react";
-import { toast } from "sonner";
 import { MyEdge } from "@/types/flow";
 import { useFlowStore } from "@/lib/stores/flowStore";
 import { isValidJavaScriptExpression } from "@/lib/utils/utils";
 import useDictionary from "@/lib/hooks/useDictionary";
+import { notify } from "@/lib/utils/notify";
 
 type Props = { edge: MyEdge | null };
 
@@ -32,7 +32,7 @@ const EdgeProperties = ({ edge }: Props) => {
   const handleSave = () => {
     const { result } = isValidJavaScriptExpression(condition);
     if (!result) {
-      toast.error(t?.invalidCondition ?? "Invalid condition expression!");
+      notify.error(t?.invalidCondition, "Invalid condition expression!");
       return;
     }
     updateEdgeData(currentEdge.id, { condition });
@@ -40,7 +40,7 @@ const EdgeProperties = ({ edge }: Props) => {
       ...currentEdge,
       data: { ...currentEdge.data, condition },
     });
-    toast.success(t?.saveSuccess ?? "Edge updated!");
+    notify.success(t?.saveSuccess, "Edge updated!");
   };
 
   return (

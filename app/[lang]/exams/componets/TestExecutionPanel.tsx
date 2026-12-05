@@ -8,6 +8,8 @@ import {
   submitNodeAnswerAndContinue,
 } from "@/lib/flow/flowEngine";
 import type { QuestionNodeData } from "@/types/flow";
+import useDictionary from "@/lib/hooks/useDictionary";
+import { interpolate } from "@/lib/utils/interpolate";
 
 export type QuestionAnswerPayload = {
   key: string | number;
@@ -19,6 +21,9 @@ type Props = {
 };
 
 export default function TestExecutionPanel({ onClose }: Props) {
+  const { dict } = useDictionary();
+  const t = dict?.exams.testExecution;
+
   const nodes = useFlowStore((s) => s.nodes);
   const answers = useFlowStore((s) => s.answers);
   const currentNodeId = useFlowStore((s) => s.currentNodeId);
@@ -41,6 +46,9 @@ export default function TestExecutionPanel({ onClose }: Props) {
 
   const defaultOption = questionData?.options?.[0]?.value ?? "";
   const effectiveSelectedOption = selectedOption || defaultOption;
+
+  const statusLabel =
+    t?.status[executionStatus as keyof typeof t.status] ?? executionStatus;
 
   const syncSelectedNode = () => {
     const nextId = useFlowStore.getState().currentNodeId;
@@ -108,15 +116,15 @@ export default function TestExecutionPanel({ onClose }: Props) {
         <div className="flex items-center gap-2">
           <Play size={16} className="text-green-400" />
           <h3 className="text-sm font-semibold text-gray-100">
-            Modo prueba del flujo
+            {t?.title ?? "Flow test mode"}
           </h3>
         </div>
 
         <button
           type="button"
           onClick={handleClosePanel}
-          aria-label="Cerrar panel de ejecución y detener prueba"
-          title="Detener y volver a la paleta"
+          aria-label={t?.closeAria ?? "Close execution panel and stop test"}
+          title={t?.closeTitle ?? "Stop and return to palette"}
           className="p-1.5 rounded-lg text-gray-400 hover:text-white hover:bg-gray-700/70 cursor-pointer transition-colors"
         >
           <X size={16} />
@@ -125,7 +133,8 @@ export default function TestExecutionPanel({ onClose }: Props) {
 
       <div className="flex items-center justify-between gap-2 text-xs bg-gray-800/70 border border-gray-700 rounded-lg px-3 py-2">
         <span className="text-gray-300">
-          Estado: <strong className="text-green-300">{executionStatus}</strong>
+          {t?.statusLabel ?? "Status:"}{" "}
+          <strong className="text-green-300">{statusLabel}</strong>
         </span>
 
         <button
@@ -134,7 +143,7 @@ export default function TestExecutionPanel({ onClose }: Props) {
           className="px-2.5 py-1 rounded bg-gray-700 hover:bg-gray-600 text-gray-100 flex items-center gap-1.5 cursor-pointer transition-colors"
         >
           <RotateCcw size={13} />
-          <span>Reiniciar</span>
+          <span>{t?.restart ?? "Restart"}</span>
         </button>
       </div>
 
@@ -150,7 +159,10 @@ export default function TestExecutionPanel({ onClose }: Props) {
           className="space-y-3 bg-gray-800/60 border border-amber-500/40 rounded-xl p-3"
         >
           <div className="text-xs text-amber-300 font-medium">
-            Nodo actual: {activeNode.data.label} ({activeNode.id})
+            {interpolate(t?.currentNode ?? "Current node: {label} ({id})", {
+              label: activeNode.data.label ?? "",
+              id: activeNode.id,
+            })}
           </div>
 
           {activeNode.type === "question" && questionData ? (
@@ -179,7 +191,7 @@ export default function TestExecutionPanel({ onClose }: Props) {
                   }
                   value={inputValue}
                   onChange={(e) => setInputValue(e.target.value)}
-                  placeholder="Escribe una respuesta de prueba..."
+                  placeholder={t?.answerPlaceholder ?? "Type a test answer..."}
                   required
                   className="w-full text-sm text-white bg-gray-900 border border-gray-600 rounded-lg p-2"
                 />
@@ -187,12 +199,14 @@ export default function TestExecutionPanel({ onClose }: Props) {
             </>
           ) : (
             <div className="space-y-2">
-              <p className="text-xs text-gray-300">Contexto:</p>
+              <p className="text-xs text-gray-300">
+                {t?.contextTitle ?? "Context:"}
+              </p>
               <input
                 type="text"
                 value={inputValue}
                 onChange={(e) => setInputValue(e.target.value)}
-                placeholder="Contexto de prueba..."
+                placeholder={t?.contextPlaceholder ?? "Test context..."}
                 className="w-full text-sm text-white bg-gray-900 border border-gray-600 rounded-lg p-2"
               />
             </div>
@@ -202,20 +216,22 @@ export default function TestExecutionPanel({ onClose }: Props) {
             type="submit"
             className="w-full py-2 px-3 bg-green-600 hover:bg-green-500 text-white text-sm font-medium rounded-lg cursor-pointer transition-colors"
           >
-            Enviar y continuar
+            {t?.submitContinue ?? "Submit and continue"}
           </button>
         </form>
       ) : (
         <div className="text-xs text-gray-400 bg-gray-800/40 border border-gray-700/70 rounded-xl p-3">
           {executionStatus === "completed"
-            ? "Ejecución de prueba finalizada. Puedes revisar las respuestas o reiniciar."
-            : "Observa el recorrido en el lienzo. Haz clic en cualquier nodo para inspeccionar sus propiedades a la derecha."}
+            ? (t?.completedMessage ??
+              "Test execution finished. You can review the answers or restart.")
+            : (t?.runningMessage ??
+              "Watch the traversal on the canvas. Click any node to inspect its properties on the right.")}
         </div>
       )}
 
       <div className="flex-1 min-h-0 flex flex-col gap-1.5">
         <span className="text-xs font-medium text-gray-400">
-          Respuestas y salidas de prueba:
+          {t?.answersTitle ?? "Test answers and outputs:"}
         </span>
         <pre className="flex-1 text-xs bg-gray-950/90 border border-gray-800 text-emerald-300 p-2.5 rounded-xl overflow-auto">
           {JSON.stringify(answers, null, 2)}

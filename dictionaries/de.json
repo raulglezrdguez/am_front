@@ -22,7 +22,14 @@
     "popupBlockedError": "Das Popup wurde vom Browser blockiert",
     "googleLoginError": "Fehler bei der Anmeldung mit Google",
     "noAccountText": "Noch kein Konto?",
-    "registerLinkText": "Registrieren"
+    "registerLinkText": "Registrieren",
+    "invalidCredentials": "Ungültige E-Mail oder ungültiges Passwort",
+    "authErrors": {
+      "unauthorizedDomain": "Nicht autorisierte Domain in Firebase ({host}). Füge sie unter Authentication → Settings → Authorized domains hinzu.",
+      "operationNotAllowed": "Der Google-Anbieter ist in Firebase nicht aktiviert (Authentication → Sign-in method).",
+      "invalidApiKey": "Der Firebase-API-Schlüssel ist für dieses Projekt ungültig.",
+      "configurationNotFound": "Firebase-Projektkonfiguration nicht gefunden."
+    }
   },
   "register": {
     "passwordDontMatch": "Die Passwörter stimmen nicht überein",
@@ -33,10 +40,55 @@
     "confirmPasswordPlaceholder": "Passwort bestätigen",
     "createAccount": "Konto erstellen"
   },
+  "profile": {
+    "userPrefix": "Benutzer: {name}",
+    "defaultDescription": "Konfiguriere deine Standard-OpenRouter-Werte für die Prüfungen.",
+    "activeKeyNotice": "Aktiver Schlüssel registriert: {hint}",
+    "fields": {
+      "apiKeyLabel": "OpenRouter-API-Schlüssel",
+      "apiKeyKeepHint": "(leer lassen, um den aktuellen zu behalten)",
+      "labelLabel": "Bezeichnung",
+      "defaultModelLabel": "Standardmodell (falls der Knoten keines angibt)",
+      "modelsListLabel": "Standardmodelle in Fallback-Reihenfolge (eines pro Zeile oder durch Komma getrennt)",
+      "temperatureLabel": "Standardtemperatur",
+      "activeLabel": "Aktive Konfiguration"
+    },
+    "toast": {
+      "saveSuccess": "OpenRouter-Konfiguration gespeichert",
+      "saveError": "Fehler beim Speichern der Konfiguration",
+      "deleteSuccess": "Konfiguration gelöscht",
+      "deleteError": "Fehler beim Löschen der Konfiguration"
+    }
+  },
   "exams": {
     "title": "Prüfungsliste",
     "emptyExams": "Keine Prüfungen verfügbar",
     "newExam": "Prüfung erstellen",
+    "hideDetails": "Details ausblenden",
+    "showDetails": "Details anzeigen",
+    "skipConfirmLabel": "Vor dem Löschen nicht fragen",
+    "testExecution": {
+      "title": "Flow-Testmodus",
+      "closeAria": "Ausführungsfenster schließen und Test stoppen",
+      "closeTitle": "Stoppen und zur Palette zurückkehren",
+      "statusLabel": "Status:",
+      "restart": "Neu starten",
+      "currentNode": "Aktueller Knoten: {label} ({id})",
+      "submitContinue": "Senden und fortfahren",
+      "answerPlaceholder": "Testantwort eingeben...",
+      "contextTitle": "Kontext:",
+      "contextPlaceholder": "Testkontext...",
+      "completedMessage": "Testausführung beendet. Du kannst die Antworten überprüfen oder neu starten.",
+      "runningMessage": "Beobachte den Durchlauf auf der Leinwand. Klicke auf einen Knoten, um seine Eigenschaften rechts zu inspizieren.",
+      "answersTitle": "Testantworten und -ausgaben:",
+      "status": {
+        "idle": "Inaktiv",
+        "running": "Läuft",
+        "waiting_input": "Warte auf Eingabe",
+        "completed": "Abgeschlossen",
+        "error": "Fehler"
+      }
+    },
     "createExam": {
       "title": "Titel",
       "subtitle": "Untertitel",
@@ -56,7 +108,13 @@
     "editExam": {
       "title": "Prüfung bearbeiten",
       "diagram": {
-        "title": "Diagramm"
+        "title": "Diagramm",
+        "run": "Ausführen",
+        "saveSuccess": "Diagramm gespeichert!",
+        "loadError": "Fehler beim Laden des Diagramms",
+        "initError": "Fehler beim Initialisieren des Diagramms",
+        "saveError": "Fehler beim Speichern des Diagramms",
+        "saveErrorToast": "Fehler beim Speichern des Diagramms"
       },
       "properties": {
         "common": {
@@ -107,50 +165,22 @@
           "conditionPlaceholder": "Bedingung...",
           "invalidCondition": "Ungültiger Bedingungsausdruck!",
           "saveSuccess": "Kante aktualisiert!"
+        },
+        "nodeStatus": {
+          "runningAria": "Knoten wird ausgeführt",
+          "executedAria": "Knoten ausgeführt",
+          "errorAria": "Knotenfehler"
         }
       },
-      "expression": {
-        "title": "Ausdrücke",
-        "validId": "ID ist erforderlich",
-        "validLabel": "Bezeichnung ist erforderlich",
-        "validVariable": "Variable ist erforderlich",
-        "validValue": "Wert ist erforderlich",
-        "saveSuccess": "Ausdruck gespeichert!",
-        "saveError": "Fehler beim Speichern des Ausdrucks!",
-        "item": {
-          "label": "Bezeichnung",
-          "reference": "Referenz",
-          "variable": "Variable",
-          "operator": "Operator",
-          "value": "Wert"
-        }
-      }
-    },
-    "questions": {
-      "label": "Fragen",
-      "saveError": "Fehler beim Speichern der Frage!",
-      "saveSuccess": "Frage gespeichert!",
-      "updateError": "Fehler beim Aktualisieren der Frage!",
-      "updateSuccess": "Frage aktualisiert!",
-      "deleteError": "Fehler beim Löschen der Frage!",
-      "deleteSuccess": "Frage gelöscht!",
-      "card": {
-        "text": "Text",
-        "type": "Typ",
-        "expression": "Ausdrücke",
-        "reference": "Referenz"
+      "formPanel": {
+        "saveError": "Fehler beim Speichern der Prüfung",
+        "saveSuccess": "Prüfung \"{title}\" gespeichert!"
       },
-      "edit": {
-        "identifier": "Kennung",
-        "text": "Fragetext",
-        "kind": "Antworttyp",
-        "reference": "Referenz",
-        "expression": "Ausdrucksdefinition",
-        "variable": "Variable",
-        "operator": "Operator",
-        "value": "Wert",
-        "answers": "Antworten",
-        "answer": "Antwort"
+      "deleteDialog": {
+        "title": "Prüfung löschen",
+        "descriptionPrefix": "Möchtest du ",
+        "descriptionSuffix": " löschen? Diese Aktion kann nicht rückgängig gemacht werden. Sie kann nur gelöscht werden, wenn keine zugehörigen Statistiken vorhanden sind.",
+        "skipConfirm": "Nicht mehr fragen"
       }
     }
   },

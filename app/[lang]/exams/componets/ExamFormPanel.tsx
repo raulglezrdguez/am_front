@@ -2,10 +2,11 @@
 
 import { useState } from "react";
 import { FaSave, FaSpinner } from "react-icons/fa";
-import { toast } from "sonner";
 
 import { Exam } from "@/lib/types/exam";
 import useDictionary from "@/lib/hooks/useDictionary";
+import { notify } from "@/lib/utils/notify";
+import { interpolate } from "@/lib/utils/interpolate";
 
 const inputClass =
   "w-full px-4 py-2 bg-gray-700/50 border border-gray-600 rounded-lg text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent";
@@ -32,6 +33,8 @@ export default function ExamFormPanel({
   );
   const [isPublic, setIsPublic] = useState(!!initialExam.public);
 
+  const t = dict?.exams.editExam.formPanel;
+
   const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setSaving(true);
@@ -51,9 +54,15 @@ export default function ExamFormPanel({
         }),
       });
 
-      if (!res.ok) throw new Error((await res.text()) || "Error al guardar");
+      if (!res.ok)
+        throw new Error(
+          (await res.text()) || (t?.saveError ?? "Error saving exam"),
+        );
 
-      toast.success(`Exam "${title}" saved!`);
+      notify.success(
+        interpolate(t?.saveSuccess ?? 'Exam "{title}" saved!', { title }),
+        `Exam "${title}" saved!`,
+      );
     } catch (err) {
       onError?.((err as Error).message);
     } finally {

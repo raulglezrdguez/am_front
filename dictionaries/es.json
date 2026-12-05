@@ -22,7 +22,14 @@
     "popupBlockedError": "El popup fue bloqueado por el navegador",
     "googleLoginError": "Error al iniciar con Google",
     "noAccountText": "¿No tienes cuenta?",
-    "registerLinkText": "Regístrate"
+    "registerLinkText": "Regístrate",
+    "invalidCredentials": "Correo o contraseña inválidos",
+    "authErrors": {
+      "unauthorizedDomain": "Dominio no autorizado en Firebase ({host}). Añádelo en Authentication → Settings → Authorized domains.",
+      "operationNotAllowed": "El proveedor Google no está habilitado en Firebase (Authentication → Sign-in method).",
+      "invalidApiKey": "La API key de Firebase no es válida para este proyecto.",
+      "configurationNotFound": "No se encontró la configuración del proyecto Firebase."
+    }
   },
   "register": {
     "passwordDontMatch": "Las contraseñas no coinciden",
@@ -33,10 +40,55 @@
     "confirmPasswordPlaceholder": "Confirmar contraseña",
     "createAccount": "Crear cuenta"
   },
+  "profile": {
+    "userPrefix": "Usuario: {name}",
+    "defaultDescription": "Configura tus valores por defecto de OpenRouter para los exámenes.",
+    "activeKeyNotice": "Clave activa registrada: {hint}",
+    "fields": {
+      "apiKeyLabel": "OpenRouter API Key",
+      "apiKeyKeepHint": "(dejar vacío para mantener actual)",
+      "labelLabel": "Etiqueta",
+      "defaultModelLabel": "Modelo por defecto (si el nodo no especifica uno)",
+      "modelsListLabel": "Modelos por defecto en orden de fallback (uno por línea o separados por coma)",
+      "temperatureLabel": "Temperatura por defecto",
+      "activeLabel": "Configuración activa"
+    },
+    "toast": {
+      "saveSuccess": "Configuración de OpenRouter guardada",
+      "saveError": "Error guardando configuración",
+      "deleteSuccess": "Configuración eliminada",
+      "deleteError": "Error eliminando configuración"
+    }
+  },
   "exams": {
     "title": "Listado de exámenes",
     "emptyExams": "No hay exámenes disponibles",
     "newExam": "Crear examen",
+    "hideDetails": "Ocultar detalles",
+    "showDetails": "Mostrar detalles",
+    "skipConfirmLabel": "No preguntar al eliminar",
+    "testExecution": {
+      "title": "Modo prueba del flujo",
+      "closeAria": "Cerrar panel de ejecución y detener prueba",
+      "closeTitle": "Detener y volver a la paleta",
+      "statusLabel": "Estado:",
+      "restart": "Reiniciar",
+      "currentNode": "Nodo actual: {label} ({id})",
+      "submitContinue": "Enviar y continuar",
+      "answerPlaceholder": "Escribe una respuesta de prueba...",
+      "contextTitle": "Contexto:",
+      "contextPlaceholder": "Contexto de prueba...",
+      "completedMessage": "Ejecución de prueba finalizada. Puedes revisar las respuestas o reiniciar.",
+      "runningMessage": "Observa el recorrido en el lienzo. Haz clic en cualquier nodo para inspeccionar sus propiedades a la derecha.",
+      "answersTitle": "Respuestas y salidas de prueba:",
+      "status": {
+        "idle": "Inactivo",
+        "running": "Ejecutando",
+        "waiting_input": "Esperando entrada",
+        "completed": "Completado",
+        "error": "Error"
+      }
+    },
     "createExam": {
       "title": "Título",
       "subtitle": "Subtítulo",
@@ -56,7 +108,13 @@
     "editExam": {
       "title": "Editar examen",
       "diagram": {
-        "title": "Diagrama"
+        "title": "Diagrama",
+        "run": "Ejecutar",
+        "saveSuccess": "¡Diagrama guardado!",
+        "loadError": "Error al cargar el diagrama",
+        "initError": "Error al inicializar el diagrama",
+        "saveError": "Error al guardar el diagrama",
+        "saveErrorToast": "Error al guardar el diagrama"
       },
       "properties": {
         "common": {
@@ -107,50 +165,22 @@
           "conditionPlaceholder": "condición...",
           "invalidCondition": "¡Expresión de condición inválida!",
           "saveSuccess": "¡Arista actualizada!"
+        },
+        "nodeStatus": {
+          "runningAria": "Ejecutando nodo",
+          "executedAria": "Nodo ejecutado",
+          "errorAria": "Error en nodo"
         }
       },
-      "expression": {
-        "title": "Expresiones",
-        "validId": "El id es obligatorio",
-        "validLabel": "La etiqueta es obligatoria",
-        "validVariable": "La variable es obligatoria",
-        "validValue": "El valor es obligatorio",
-        "saveSuccess": "¡Expresión guardada!",
-        "saveError": "¡Error al guardar la expresión!",
-        "item": {
-          "label": "Etiqueta",
-          "reference": "Referencia",
-          "variable": "Variable",
-          "operator": "Operador",
-          "value": "Valor"
-        }
-      }
-    },
-    "questions": {
-      "label": "Preguntas",
-      "saveError": "¡Error al guardar la pregunta!",
-      "saveSuccess": "¡Pregunta guardada!",
-      "updateError": "¡Error al actualizar la pregunta!",
-      "updateSuccess": "¡Pregunta actualizada!",
-      "deleteError": "¡Error al eliminar la pregunta!",
-      "deleteSuccess": "¡Pregunta eliminada!",
-      "card": {
-        "text": "Texto",
-        "type": "Tipo",
-        "expression": "Expresiones",
-        "reference": "Referencia"
+      "formPanel": {
+        "saveError": "Error al guardar el examen",
+        "saveSuccess": "¡Examen \"{title}\" guardado!"
       },
-      "edit": {
-        "identifier": "Identificador",
-        "text": "Texto de la pregunta",
-        "kind": "Tipo de respuesta",
-        "reference": "Referencia",
-        "expression": "Definición de expresiones",
-        "variable": "Variable",
-        "operator": "Operador",
-        "value": "Valor",
-        "answers": "Respuestas",
-        "answer": "Respuesta"
+      "deleteDialog": {
+        "title": "Eliminar examen",
+        "descriptionPrefix": "¿Deseas eliminar ",
+        "descriptionSuffix": "? Esta acción no se puede deshacer. Solo se puede eliminar si no tiene estadísticas asociadas.",
+        "skipConfirm": "No volver a preguntar"
       }
     }
   },

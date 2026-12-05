@@ -5,8 +5,10 @@ import * as Checkbox from "@radix-ui/react-checkbox";
 import { Check } from "lucide-react";
 import { useExamsStore, selectPendingExam } from "@/lib/stores/examsStore";
 import { useDeleteExam } from "@/lib/hooks/useDeleteExam";
+import useDictionary from "@/lib/hooks/useDictionary";
 
 export function DeleteExamDialog() {
+  const { dict } = useDictionary();
   const pendingExam = useExamsStore(selectPendingExam);
   const cancelDelete = useExamsStore((s) => s.cancelDelete);
   const deletingId = useExamsStore((s) => s.deletingId);
@@ -16,6 +18,7 @@ export function DeleteExamDialog() {
 
   const open = !!pendingExam;
   const isDeleting = pendingExam ? deletingId === pendingExam._id : false;
+  const t = dict?.exams.editExam.deleteDialog;
 
   return (
     <AlertDialog.Root
@@ -31,16 +34,16 @@ export function DeleteExamDialog() {
           onOpenAutoFocus={(e) => e.preventDefault()}
         >
           <AlertDialog.Title className="text-lg font-semibold text-gray-100">
-            Eliminar examen
+            {t?.title ?? "Delete exam"}
           </AlertDialog.Title>
 
           <AlertDialog.Description className="mt-2 text-sm text-gray-300">
-            ¿Deseas eliminar{" "}
+            {t?.descriptionPrefix ?? "Do you want to delete "}
             <span className="font-medium text-gray-100">
               &ldquo;{pendingExam?.title}&rdquo;
             </span>
-            ? Esta acción no se puede deshacer. Solo se puede eliminar si no
-            tiene estadísticas asociadas.
+            {t?.descriptionSuffix ??
+              "? This action cannot be undone. It can only be deleted if it has no associated statistics."}
           </AlertDialog.Description>
 
           {/* --- Checkbox "no volver a preguntar" --- */}
@@ -60,10 +63,9 @@ export function DeleteExamDialog() {
               htmlFor="skip-delete-confirm"
               className="text-xs text-gray-300 peer-data-[state=checked]:text-gray-100 cursor-pointer select-none"
             >
-              No volver a preguntar
+              {t?.skipConfirm ?? "Don't ask again"}
             </label>
           </div>
-          {/* --------------------------------------- */}
 
           <div className="mt-6 flex justify-end gap-3">
             <AlertDialog.Cancel asChild>
@@ -72,7 +74,7 @@ export function DeleteExamDialog() {
                 disabled={isDeleting}
                 className="px-4 py-2 rounded-lg text-sm font-medium bg-green-800 hover:bg-green-700 text-gray-100 disabled:opacity-50 disabled:cursor-not-allowed focus:outline-none focus-visible:ring-2 focus-visible:ring-green-400"
               >
-                Cancelar
+                {dict?.cancel ?? "Cancel"}
               </button>
             </AlertDialog.Cancel>
 
@@ -83,7 +85,9 @@ export function DeleteExamDialog() {
                 onClick={() => pendingExam && deleteExam(pendingExam._id)}
                 className="px-4 py-2 rounded-lg text-sm font-medium bg-red-700 hover:bg-red-600 text-white disabled:opacity-50 disabled:cursor-not-allowed focus:outline-none focus-visible:ring-2 focus-visible:ring-red-400"
               >
-                {isDeleting ? "Eliminando..." : "Eliminar"}
+                {isDeleting
+                  ? (dict?.deleting ?? "Deleting...")
+                  : (dict?.delete ?? "Delete")}
               </button>
             </AlertDialog.Action>
           </div>

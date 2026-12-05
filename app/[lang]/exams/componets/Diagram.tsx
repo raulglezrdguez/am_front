@@ -11,7 +11,7 @@ import {
   useReactFlow,
 } from "@xyflow/react";
 import { FaPlay, FaSave, FaSpinner } from "react-icons/fa";
-import { toast } from "sonner";
+import { notify } from "@/lib/utils/notify";
 
 import "@xyflow/react/dist/style.css";
 import "./diagram-flow.css";
@@ -175,6 +175,7 @@ export default function Diagram({
   setError,
 }: Props) {
   const { dict } = useDictionary();
+  const t = dict?.exams.editExam.diagram;
   const hydrateDiagram = useFlowStore((state) => state.hydrateDiagram);
   const resetFlow = useFlowStore((state) => state.resetFlow);
   const resetExecutionState = useFlowStore(
@@ -207,7 +208,9 @@ export default function Diagram({
         );
         const json = await res.json();
         if (!res.ok) {
-          throw new Error(json.error || "Error loading diagram");
+          throw new Error(
+            json.error || t?.loadError || "Error loading diagram",
+          );
         }
 
         let currentDiagram: DiagramType | null = json.data ?? null;
@@ -224,7 +227,9 @@ export default function Diagram({
           });
           const createdJson = await createRes.json();
           if (!createRes.ok) {
-            throw new Error(createdJson.error || "Error initializing diagram");
+            throw new Error(
+              createdJson.error || t?.initError || "Error initializing diagram",
+            );
           }
           currentDiagram = createdJson;
         }
@@ -240,7 +245,7 @@ export default function Diagram({
       } catch (err) {
         if (active) {
           setErrorRef.current(
-            (err as Error).message || "Error loading diagram",
+            (err as Error).message || t?.loadError || "Error loading diagram",
           );
         }
       } finally {
@@ -255,7 +260,7 @@ export default function Diagram({
     return () => {
       active = false;
     };
-  }, [examId, hydrateDiagram]);
+  }, [examId, hydrateDiagram, t]);
 
   useEffect(() => {
     return () => {
@@ -291,15 +296,17 @@ export default function Diagram({
 
       const json = await res.json();
       if (!res.ok) {
-        throw new Error(json.error || "Failed to save diagram");
+        throw new Error(json.error || t?.saveError || "Failed to save diagram");
       }
 
       if (json.data) {
         setDiagram(json.data);
       }
-      toast.success("Diagram saved!");
+      notify.success(t?.saveSuccess, "Diagram saved!");
     } catch (err) {
-      setErrorRef.current((err as Error).message || "Failed to save diagram");
+      const message =
+        (err as Error).message || t?.saveError || "Failed to save diagram";
+      setErrorRef.current(message);
     } finally {
       setSavingDiagram(false);
     }
@@ -321,7 +328,7 @@ export default function Diagram({
               className="px-4 py-2 bg-blue-600/70 text-gray-100 hover:cursor-pointer hover:bg-blue-600 rounded-lg flex items-center gap-2 disabled:opacity-50 transition-colors"
             >
               <FaPlay size={14} />
-              <span>Run</span>
+              <span>{t?.run ?? "Run"}</span>
             </button>
           )}
 

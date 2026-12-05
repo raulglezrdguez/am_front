@@ -104,7 +104,9 @@ export default function RegisterPage() {
             disabled={loading}
             className="w-full flex justify-center py-2 px-4 border border-transparent text-sm font-medium rounded-md bg-green-600/80 hover:bg-green-700/80 disabled:opacity-50 hover:cursor-pointer"
           >
-            {loading ? dict?.loading || "loading" : "Create account"}
+            {loading
+              ? dict?.loading || "loading"
+              : dict?.register.createAccount || "Create account"}
           </button>
         </form>
       </div>
